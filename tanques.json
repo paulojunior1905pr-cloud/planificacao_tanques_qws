@@ -7,6 +7,13 @@
     "imagem": "imagens/TQ-61006.png"
   },
   {
+    "id": "TQ-61007",
+    "descricao": "Pintura do costado e do fundo · Ø 98,5 m",
+    "desenho": "DE-5290.00-6311-511-TZJ-006",
+    "modelo": "tanques/TQ-61007.html",
+    "imagem": "imagens/TQ-61007.png"
+  },
+  {
     "id": "TQ-61009",
     "descricao": "Pintura do costado · Ø 98,5 m",
     "desenho": "DE-5290.00-6311",

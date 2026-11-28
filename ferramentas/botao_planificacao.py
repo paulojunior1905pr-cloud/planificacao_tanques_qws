@@ -4,7 +4,7 @@ O desenho fica em planificacao.js (raiz do site); aqui só vai o botão, a faixa
 Uso: python ferramentas/botao_planificacao.py   (pode rodar várias vezes; atualiza sem duplicar)
 Tanque novo: acrescente a faixa da escada (graus, 0° = Norte) em ESCADA."""
 import pathlib, re, json
-ESCADA = {"TQ-61006": [100, 121], "TQ-61009": [241.5, 260], "TQ-69024": [208, 216], "TQ-62025": [20, 53]}
+ESCADA = {"TQ-61006": [100, 121], "TQ-61007": [241.5, 260], "TQ-61009": [241.5, 260], "TQ-69024": [208, 216], "TQ-62025": [20, 53]}
 BOTAO = ('<button id="planif-png" type="button" title="Baixar a imagem da planificação (igual à da planilha)" '
          'style="display:inline-block;margin:0 0 6px 6px;padding:4px 10px;border:1px solid currentColor;border-radius:6px;'
          'font:600 13px system-ui,sans-serif;color:inherit;background:transparent;cursor:pointer;opacity:.8">&#10515; Planificação (PNG)</button>')
