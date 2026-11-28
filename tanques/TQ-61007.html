@@ -82,9 +82,9 @@ aside{display:flex;flex-direction:column;gap:12px;min-width:0}
   <div>
     <a id="voltar-tanques" href="../" style="display:inline-block;margin:0 0 6px;padding:4px 10px;border:1px solid currentColor;border-radius:6px;font:600 13px system-ui,sans-serif;color:inherit;text-decoration:none;opacity:.8">&larr; Tanques</a>
     <button id="tema-toggle" type="button" style="display:inline-block;margin:0 0 6px 6px;padding:4px 10px;border:1px solid currentColor;border-radius:6px;font:600 13px system-ui,sans-serif;color:inherit;background:transparent;cursor:pointer;opacity:.8">Tema</button>
-    <a id="levantamento-manual" href="../levantamento.html#TQ-61007" title="Marcar o avanço clicando ou arrastando nas chapas da planificação" style="display:inline-block;margin:0 0 6px 6px;padding:4px 10px;border:1px solid currentColor;border-radius:6px;font:600 13px system-ui,sans-serif;color:inherit;text-decoration:none;opacity:.8">&#9998; Levantamento do costado</a>
+    <a id="levantamento-fundo" href="../levantamento_fundo.html#TQ-61007" title="Marcar WAB2 e Acabamento 2930 clicando ou arrastando nas chapas do fundo" style="display:inline-block;margin:0 0 6px 6px;padding:4px 10px;border:1px solid currentColor;border-radius:6px;font:600 13px system-ui,sans-serif;color:inherit;text-decoration:none;opacity:.8">&#9998; Levantamento do fundo</a>
     <a id="levantamento-teto" href="../levantamento_teto.html#TQ-61007" title="Marcar a limpeza do lençol clicando ou arrastando nas chapas" style="display:inline-block;margin:0 0 6px 6px;padding:4px 10px;border:1px solid currentColor;border-radius:6px;font:600 13px system-ui,sans-serif;color:inherit;text-decoration:none;opacity:.8">&#9998; Levantamento do teto</a>
-    <button id="planif-png" type="button" title="Baixar a imagem da planificação (igual à da planilha)" style="display:inline-block;margin:0 0 6px 6px;padding:4px 10px;border:1px solid currentColor;border-radius:6px;font:600 13px system-ui,sans-serif;color:inherit;background:transparent;cursor:pointer;opacity:.8">&#10515; Planificação (PNG)</button>
+    <button id="fundo-png" type="button" title="Baixar a imagem do fundo interno (vista de cima, WAB2 e Acabamento 2930)" style="display:inline-block;margin:0 0 6px 6px;padding:4px 10px;border:1px solid currentColor;border-radius:6px;font:600 13px system-ui,sans-serif;color:inherit;background:transparent;cursor:pointer;opacity:.8">&#10515; Fundo (PNG)</button>
     <button id="teto-png" type="button" title="Baixar a imagem do teto flutuante (vista de cima, limpeza do lençol)" style="display:inline-block;margin:0 0 6px 6px;padding:4px 10px;border:1px solid currentColor;border-radius:6px;font:600 13px system-ui,sans-serif;color:inherit;background:transparent;cursor:pointer;opacity:.8">&#10515; Teto (PNG)</button>
     <button id="flut-png" type="button" title="Baixar a imagem do flutuador (pontão) do teto: 72 porões, limpeza por setor" style="display:inline-block;margin:0 0 6px 6px;padding:4px 10px;border:1px solid currentColor;border-radius:6px;font:600 13px system-ui,sans-serif;color:inherit;background:transparent;cursor:pointer;opacity:.8">&#10515; Flutuador (PNG)</button>
     <div class="eyebrow">RNEST · Tancagem de Cru · Área 61 · Pintura do costado e do fundo · Limpeza do teto flutuante</div>
@@ -1470,6 +1470,6 @@ b.addEventListener("click",function(){var n=atual()==="dark"?"light":"dark";r.se
 mq.addEventListener&&mq.addEventListener("change",rot);
 addEventListener("storage",function(e){if(e.key==="tema-tanques"&&(e.newValue==="dark"||e.newValue==="light")){r.setAttribute("data-theme",e.newValue);rot()}});
 rot()})();</script>
-<script id="planif-cfg">window.PLANIF_CFG={"escada": [241.5, 260]};</script>
-<script src="../planificacao.js?v=026ec922"></script>
 <script src="../planificacao_teto.js?v=eeaf3834"></script>
+<script id="fundo-cfg">window.FUNDO_CFG={"escada": [239, 260]};</script>
+<script src="../planificacao_fundo.js?v=f067fdf8"></script>
