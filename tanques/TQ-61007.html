@@ -1382,7 +1382,7 @@ const FST=[["WAB2","--wab"],["Acabamento 2930","--acf"]];
 FUNDO.forEach(f=>f.p=FUNDO_P[f.id]||[0,0]);
 function fkpis(){const tot=FUNDO.reduce((s,f)=>s+f.ar,0);const st=FST.map((_,i)=>({m2:FUNDO.reduce((s,f)=>s+f.ar*f.p[i],0),ok:FUNDO.filter(f=>f.p[i]>=1).length}));
   document.getElementById('fg').textContent=fmt(st.reduce((s,x)=>s+x.m2/tot,0)/FST.length*100)+'%';
-  document.getElementById('fstages').innerHTML=FST.map(([n,c],i)=>{const p=st[i].m2/tot*100;return `<div class="st"><span class="name"><span class="sw" style="background:var(${c})"></span>${n}</span><span class="pct">${fmt(p)}%</span><div class="bar"><i style="width:${Math.min(100,p)}%;background:var(${c})"></i></div><span class="meta">${fmt(st[i].m2,0)} m² de ${fmt(tot,0)} · ${st[i].ok} de ${FUNDO.length} chapas concluídas</span></div>`}).join('');}
+  document.getElementById('fstages').innerHTML=FST.map(([n,c],i)=>{const p=st[i].m2/tot*100;return `<div class="st"><span class="name"><span class="sw" style="background:var(${c})"></span>${n}</span><span class="pct">${fmt(p)}%</span><div class="bar"><i style="width:${Math.min(100,p)}%;background:var(${c})"></i></div><span class="meta">${st[i].ok} de ${FUNDO.length} chapas concluídas</span></div>`}).join('');}
 fkpis();
 const FG=new THREE.Group();FG.visible=false;scene.add(FG);
 const fmeshes=[];
@@ -1421,7 +1421,7 @@ function fpick(ev){const r=canvas.getBoundingClientRect();mouse.x=((ev.clientX-r
   if(hovered&&hovered!==hit?.object){hovered.material.emissive.copy(hovered.baseE);hovered=null;}
   if(!hit){tip.hidden=true;return;}
   hovered=hit.object;hovered.material.emissive.set(0x333333);const d=hovered.userData;
-  tip.innerHTML=`<b>Fundo · ${d.id}</b><div class="r"><span>${d.t==='anular'?'anel anular':d.t==='recorte'?'chapa de recorte':'chapa inteira'}</span><span>${fmt(d.ar,1)} m²</span></div>`+(d.o?`<div>${d.o}</div>`:'')+
+  tip.innerHTML=`<b>Fundo · ${d.id}</b><div class="r"><span>${d.t==='anular'?'anel anular':d.t==='recorte'?'chapa de recorte':'chapa inteira'}</span></div>`+(d.o?`<div>${d.o}</div>`:'')+
     FST.map(([n],i)=>`<div class="r"><span>${n}</span><span>${Math.round(d.p[i]*100)}%</span></div>`).join('');
   tip.hidden=false;let x=ev.clientX-r.left,y=ev.clientY-r.top;if(x>r.width-200)x-=210;if(y>r.height-150)y-=160;tip.style.left=x+'px';tip.style.top=y+'px';}
 
@@ -1474,4 +1474,4 @@ addEventListener("storage",function(e){if(e.key==="tema-tanques"&&(e.newValue===
 rot()})();</script>
 <script src="../planificacao_teto.js?v=05a0f758"></script>
 <script id="fundo-cfg">window.FUNDO_CFG={"escada": [239, 260]};</script>
-<script src="../planificacao_fundo.js?v=f067fdf8"></script>
+<script src="../planificacao_fundo.js?v=a927dede"></script>

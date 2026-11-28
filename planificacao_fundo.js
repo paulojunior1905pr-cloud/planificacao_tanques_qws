@@ -20,7 +20,7 @@
     var tot = 0, w = 0, a = 0; ch.forEach(function (d) { tot += d.ar; w += d.ar * d.w; a += d.ar * d.a; });
     var pts = []; (g('NUM') || []).forEach(function (n) { var s = String(n[1]); if (s.indexOf('BV') === 0 || s.indexOf('PL') === 0) pts.push([n[0], s]); });
     var tq = ((document.querySelector('h1') || {}).textContent || document.title).match(/TQ-\d+/);
-    return { ch: ch, tot: tot, w: w, a: a, R: R || 49.4, pts: pts, bac: g('BACIAS') || [], esc: (window.FUNDO_CFG || {}).escada, tq: tq ? tq[0] : '' };
+    return { nw: ch.filter(function (d) { return d.w >= 1; }).length, na: ch.filter(function (d) { return d.a >= 1; }).length, ch: ch, tot: tot, w: w, a: a, R: R || 49.4, pts: pts, bac: g('BACIAS') || [], esc: (window.FUNDO_CFG || {}).escada, tq: tq ? tq[0] : '' };
   }
 
   var pats = {};
@@ -99,8 +99,8 @@
     planta(x, D, cx, cy, s);
     var fy = top + plan + 40; x.fillStyle = '#C0C5CA'; x.fillRect(40, fy - 14, W - 80, 1.5);
     var gw = 768, w3 = (W - 80 - gw - 48) / 2;
-    cardItem(x, 40, fy, w3, 150, C.wab, 'WAB2', pc(D.w / D.tot), fmt(D.w, 0) + ' de ' + fmt(D.tot, 0) + ' m²', D.w / D.tot);
-    cardItem(x, 40 + w3 + 24, fy, w3, 150, C.acab, 'Acabamento 2930', pc(D.a / D.tot), fmt(D.a, 0) + ' de ' + fmt(D.tot, 0) + ' m²', D.a / D.tot);
+    cardItem(x, 40, fy, w3, 150, C.wab, 'WAB2', pc(D.w / D.tot), D.nw + ' de ' + D.ch.length + ' chapas concluídas', D.w / D.tot);
+    cardItem(x, 40 + w3 + 24, fy, w3, 150, C.acab, 'Acabamento 2930', pc(D.a / D.tot), D.na + ' de ' + D.ch.length + ' chapas concluídas', D.a / D.tot);
     var X = W - 40 - gw, av = (D.w + D.a) / 2 / D.tot; x.fillStyle = C.ink; x.fillRect(X, fy, gw, 150);
     txt(x, 'Avanço do fundo', X + 28, fy + 48, '600 32px ' + FB, '#C9CED4'); txt(x, 'média de WAB2 e Acabamento 2930', X + 28, fy + 86, '400 24px ' + FB, '#9AA5B0');
     x.textAlign = 'right'; txt(x, pc(av), X + gw - 24, fy + 120, '700 84px ' + FD, '#FFFFFF'); x.textAlign = 'left';
