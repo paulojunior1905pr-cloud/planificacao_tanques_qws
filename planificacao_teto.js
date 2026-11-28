@@ -11,9 +11,19 @@
   var RS = 49.25; // raio do costado (m)
   var BVT = (function () { try { var b = Function('return typeof BVT !== "undefined" ? BVT : null')(); if (b && b.length) return b; } catch (e) {} return null; })() || [[0, 22.2, 'baixa'], [60, 22.2, 'baixa'], [120, 22.2, 'baixa'], [180, 22.2, 'baixa'], [240, 22.2, 'baixa'], [300, 22.2, 'baixa'], [48.5, 35.8, 'alta'], [253, 35.8, 'alta']];
   function g(n) { try { return eval(n); } catch (e) { return undefined; } }
+  // etapa: limpeza (padrão) ou pintura, se a página tiver const TETO_ETAPA (TQ-61007: só Acabamento, Paulo 28/11/2026)
+  var L = { sim: 'Limpo', nao: 'Não limpo', adj: 'limpo', acao: 'limpeza', hach: false, doneE: 'rgba(255,255,255,0.75)' };
+  function etapa() { var E = g('TETO_ETAPA'); if (!E || L.hach) return;
+    L = { sim: E.sim || E.nome, nao: E.nao || 'Não iniciada', adj: (E.sim || E.nome).toLowerCase(), acao: (E.nome || 'pintura').toLowerCase(), hach: !!E.hachura, doneE: '#8A9096' };
+    C.limpo = E.cor || C.limpo; C.sujo = '#E4E6E8'; C.sujoEdge = '#A9AFB5'; C.parc = '#F4F5F6'; }
+  var HP = null;
+  function nao(x) { if (!L.hach) return C.sujo; if (HP) return HP; var c = document.createElement('canvas'); c.width = c.height = 22; var y = c.getContext('2d');
+    y.fillStyle = C.sujo; y.fillRect(0, 0, 22, 22); y.strokeStyle = '#B4B9BE'; y.lineWidth = 2; y.beginPath(); y.moveTo(0, 22); y.lineTo(22, 0); y.moveTo(-11, 11); y.lineTo(11, -11); y.moveTo(11, 33); y.lineTo(33, 11); y.stroke();
+    return (HP = x.createPattern(c, 'repeat')); }
   function fmt(x, d) { return x.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
   function dados() {
+    etapa();
     var P = g('ROOF_P') || [], L = g('ROOF_L') || {};
     var pl = P.map(function (p) { return { f: p[0], c: p[1], ar: p[2], poly: p[3], p: Math.min(1, L[p[0] + '-' + p[1]] || 0) }; });
     var tot = 0, ok = 0, nL = 0, nP = 0, aL = 0, aP = 0, fi = {};
@@ -29,7 +39,7 @@
       rp0: g('RP0') || 36.937, rp1: g('RP1') || 49.05, tq: tq ? tq[0] : '', sit: '' /* sem data na imagem (Paulo, 27/11) */ };
   }
 
-  function corChapa(p) { return p >= 1 ? C.limpo : C.sujo; } // só 2 estados (Paulo, 24/11): chapa parcial = parte limpa em azul
+  function corChapa(p, x) { return p >= 1 ? C.limpo : nao(x); } // só 2 estados (Paulo, 24/11): chapa parcial = parte limpa em azul
 
   // planta: centro (cx, cy), escala s px/m
   function planta(x, D, cx, cy, s, o) {
@@ -43,12 +53,12 @@
     x.lineJoin = 'round';
     D.pl.forEach(function (d) {
       x.beginPath(); d.poly.forEach(function (q, i) { if (i) x.lineTo(X(q[0]), Y(q[1])); else x.moveTo(X(q[0]), Y(q[1])); }); x.closePath();
-      x.fillStyle = corChapa(d.p); x.fill();
+      x.fillStyle = corChapa(d.p, x); x.fill();
       if (d.p > 0 && d.p < 1) { // parte limpa proporcional à área, a partir do lado leste da chapa
         var x0 = Infinity, x1 = -Infinity; d.poly.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); });
         x.save(); x.clip(); x.fillStyle = C.limpo; x.fillRect(X(x1 - (x1 - x0) * d.p), 0, (x1 - x0) * d.p * s + 2, 1e5); x.restore();
         x.beginPath(); d.poly.forEach(function (q, i) { if (i) x.lineTo(X(q[0]), Y(q[1])); else x.moveTo(X(q[0]), Y(q[1])); }); x.closePath(); }
-      x.strokeStyle = d.p > 0 ? 'rgba(255,255,255,0.75)' : C.sujoEdge; x.lineWidth = 1.2; x.stroke();
+      x.strokeStyle = d.p > 0 ? L.doneE : C.sujoEdge; x.lineWidth = 1.2; x.stroke();
     });
     // contornos
     x.strokeStyle = '#8A9096'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, D.rp0 * s, 0, 2 * Math.PI); x.stroke();
@@ -83,10 +93,10 @@
 
   function cabecalho(x, D, W, sub, tit) {
     x.fillStyle = C.ink; x.fillRect(0, 0, W, 96);
-    x.fillStyle = '#FFFFFF'; x.font = '700 50px ' + FD; x.textBaseline = 'middle'; x.fillText((D.tq ? D.tq + ' · ' : '') + (tit || 'Teto flutuante – limpeza do lençol'), 40, 50);
+    x.fillStyle = '#FFFFFF'; x.font = '700 50px ' + FD; x.textBaseline = 'middle'; x.fillText((D.tq ? D.tq + ' · ' : '') + (tit || 'Teto flutuante – ' + L.acao + ' do lençol'), 40, 50);
     x.font = '500 24px ' + FB; x.fillStyle = '#C9CED4'; x.textAlign = 'right'; x.fillText(sub || 'Vista de cima · 0° = Norte', W - 40, 50); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
   }
-  function sw(x, f, X, Y, w, h) { x.fillStyle = f; x.fillRect(X, Y, w, h); x.strokeStyle = '#555'; x.lineWidth = 1.5; x.strokeRect(X + 0.75, Y + 0.75, w - 1.5, h - 1.5); }
+  function sw(x, f, X, Y, w, h) { if (f === 'ACAB') { x.fillStyle = '#fff'; x.fillRect(X, Y, w, h); x.fillStyle = '#1C1C1C'; x.beginPath(); x.moveTo(X + w, Y); x.lineTo(X + w, Y + h); x.lineTo(X, Y + h); x.closePath(); x.fill(); } else { x.fillStyle = f; x.fillRect(X, Y, w, h); } x.strokeStyle = '#555'; x.lineWidth = 1.5; x.strokeRect(X + 0.75, Y + 0.75, w - 1.5, h - 1.5); }
   function bvSw(x, X, Y, r) { x.fillStyle = C.bv; x.strokeStyle = C.ink; x.lineWidth = 3; x.beginPath(); x.arc(X, Y, r, 0, 2 * Math.PI); x.fill(); x.stroke(); }
   function txt(x, s, X, Y, f, c) { x.font = f; x.fillStyle = c || C.ink; x.fillText(s, X, Y); return x.measureText(s).width; }
   function pc(v) { return fmt(v * 100, 1) + '%'; }
@@ -94,10 +104,10 @@
   // cartão do avanço (escuro) + itens da legenda, em coluna (painel) ou em linha (rodapé)
   function cardGlobal(x, D, X, Y, w, h) {
     x.fillStyle = C.ink; x.fillRect(X, Y, w, h);
-    txt(x, 'Lençol limpo', X + 28, Y + 48, '600 32px ' + FB, '#C9CED4');
+    txt(x, L.hach ? 'Lençol – ' + L.adj : 'Lençol limpo', X + 28, Y + 48, '600 32px ' + FB, '#C9CED4');
     txt(x, fmt(D.ok, 0) + ' de ' + fmt(D.tot, 0) + ' m²', X + 28, Y + 86, '400 24px ' + FB, '#9AA5B0');
     x.textAlign = 'right'; txt(x, pc(D.ok / D.tot), X + w - 24, Y + h - 30, '700 84px ' + FD, '#FFFFFF'); x.textAlign = 'left';
-    x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(X + 28, Y + h - 18, w - 56, 8); x.fillStyle = C.limpo; x.fillRect(X + 28, Y + h - 18, (w - 56) * Math.min(1, D.ok / D.tot), 8);
+    x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(X + 28, Y + h - 18, w - 56, 8); x.fillStyle = L.hach ? '#FFFFFF' : C.limpo; x.fillRect(X + 28, Y + h - 18, (w - 56) * Math.min(1, D.ok / D.tot), 8);
   }
   function cardItem(x, X, Y, w, h, f, nome, val, sub) {
     x.fillStyle = C.card; x.fillRect(X, Y, w, h); x.strokeStyle = C.cardEdge; x.lineWidth = 2; x.strokeRect(X + 1, Y + 1, w - 2, h - 2);
@@ -106,8 +116,8 @@
     if (val) { x.textAlign = 'right'; txt(x, val, X + w - 24, Y + h / 2 + 14, '700 46px ' + FD); x.textAlign = 'left'; }
   }
   function itens(D) {
-    return [[C.limpo, 'Limpo', fmt(D.ok, 0) + ' m²', pc(D.ok / D.tot) + ' do lençol'],
-      [C.sujo, 'Não limpo', fmt(D.tot - D.ok, 0) + ' m²', pc(1 - D.ok / D.tot) + ' do lençol']];
+    return [[L.hach ? 'ACAB' : C.limpo, L.sim, fmt(D.ok, 0) + ' m²', pc(D.ok / D.tot) + ' do lençol'],
+      [L.hach ? HP || C.sujo : C.sujo, L.nao, fmt(D.tot - D.ok, 0) + ' m²', pc(1 - D.ok / D.tot) + ' do lençol']];
   }
   function chaveBV(x, X, Y, so) { bvSw(x, X + 16, Y, 14); txt(x, 'BV do teto', X + 44, Y + 9, '500 26px ' + FB); if (so) return;
     x.fillStyle = '#fff'; x.strokeStyle = C.bvC; x.lineWidth = 4; x.beginPath(); x.arc(X + 236, Y, 12, 0, 2 * Math.PI); x.fill(); x.stroke();
@@ -124,7 +134,7 @@
       itens(D).forEach(function (e, k) { cardItem(x, PX, 520 + k * 180, PW, 150, e[0], e[1], e[2], e[3]); });
       var ly = 1110; txt(x, 'Legenda', PX, ly, '700 36px ' + FD);
       chaveBV(x, PX, ly + 60);
-      txt(x, 'Limpeza em etapa única (limpo / não limpo). Não entra no avanço da pintura do costado.', PX, ly + 140, '400 26px ' + FB, C.muted);
+      txt(x, L.hach ? 'Só a pintura de acabamento (o tratamento não é acompanhado aqui).' : 'Limpeza em etapa única (limpo / não limpo). Não entra no avanço da pintura do costado.', PX, ly + 140, '400 26px ' + FB, C.muted);
       txt(x, D.n + ' chapas do lençol em ' + D.fiadas.length + ' fiadas · ' + fmt(D.tot, 0) + ' m²', PX, ly + 186, '400 26px ' + FB, C.muted);
       if (D.sit) { x.textAlign = 'right'; txt(x, D.sit, W - 60, H - 40, '400 26px ' + FM, C.muted); x.textAlign = 'left'; }
       return cv;
@@ -138,7 +148,7 @@
         x.fillStyle = C.card; x.fillRect(X, 410, w, 120); x.strokeStyle = C.cardEdge; x.lineWidth = 2; x.strokeRect(X + 1, 411, w - 2, 118);
         sw(x, e[0], X + 18, 432, 34, 34); txt(x, e[1], X + 64, 460, '700 30px ' + FD); txt(x, e[2] + ' · ' + e[3], X + 18, 510, '400 22px ' + FB, C.muted); });
       // barras por fiada, alinhadas à altura da fiada na planta
-      txt(x, 'Limpo por fiada', PX, 600, '700 34px ' + FD);
+      txt(x, L.sim + ' por fiada', PX, 600, '700 34px ' + FD);
       var bx = PX + 90, bw = PW - 200;
       var y0 = 660, step = (H - 200 - y0) / D.fiadas.length;
       D.fiadas.forEach(function (F, k) { var yy = y0 + (k + 0.5) * step, v = F.ok / F.ar, hh = step * 0.72;
@@ -176,14 +186,14 @@
   function desenharFlut(F) {
     var W = 2600, RA = F.rp1 + 7, s = 1180 / RA, top = 96, plan = 2 * RA * s, H = top + plan + 330, cx = W / 2, cy = top + RA * s + 20;
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
-    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); cabecalho(x, F, W, 'Vista de cima · 0° = Norte · P1 = BV-1, sentido anti-horário', 'Teto flutuante – limpeza do flutuador');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); cabecalho(x, F, W, 'Vista de cima · 0° = Norte · P1 = BV-1, sentido anti-horário', 'Teto flutuante – ' + L.acao + ' do flutuador');
     // lençol só como referência
     x.fillStyle = '#EEF0F2'; x.beginPath(); x.arc(cx, cy, F.rp0 * s, 0, 2 * Math.PI); x.fill();
     x.fillStyle = '#9AA1A8'; x.font = '700 ' + Math.round(s * 3) + 'px ' + FD; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('LENÇOL', cx, cy - s * 1.2);
     x.font = '400 ' + Math.round(s * 1.3) + 'px ' + FB; x.fillText('(acompanhado na imagem do lençol)', cx, cy + s * 2);
     // setores
     F.se.forEach(function (d) {
-      setor(x, cx, cy, s, d.r0, d.r1, d.a0, d.a1); x.fillStyle = C.sujo; x.fill();
+      setor(x, cx, cy, s, d.r0, d.r1, d.a0, d.a1); x.fillStyle = nao(x); x.fill();
       if (d.v > 0) { setor(x, cx, cy, s, d.r0, d.r1, d.a0, d.a0 + (d.a1 - d.a0) * d.v); x.fillStyle = C.limpo; x.fill(); }
       setor(x, cx, cy, s, d.r0, d.r1, d.a0, d.a1); x.strokeStyle = C.sujoEdge; x.lineWidth = 1.5; x.stroke();
     });
@@ -206,12 +216,12 @@
     x.textAlign = 'left'; x.textBaseline = 'alphabetic';
     // cartões (mesmo padrão do lençol)
     var fy = top + plan + 40; x.fillStyle = '#C0C5CA'; x.fillRect(40, fy - 14, W - 80, 1.5);
-    var it = [[C.limpo, 'Limpo', fmt(F.ok, 0) + ' m²', pc(F.ok / F.tot) + ' do flutuador'], [C.sujo, 'Não limpo', fmt(F.tot - F.ok, 0) + ' m²', pc(1 - F.ok / F.tot) + ' do flutuador']];
+    var it = [[L.hach ? 'ACAB' : C.limpo, L.sim, fmt(F.ok, 0) + ' m²', pc(F.ok / F.tot) + ' do flutuador'], [nao(x), L.nao, fmt(F.tot - F.ok, 0) + ' m²', pc(1 - F.ok / F.tot) + ' do flutuador']];
     var gw = 768, w3 = (W - 80 - gw - 48) / 2; it.forEach(function (e, k) { cardItem(x, 40 + k * (w3 + 24), fy, w3, 150, e[0], e[1], e[2], e[3]); });
     var X = W - 40 - gw; x.fillStyle = C.ink; x.fillRect(X, fy, gw, 150);
-    txt(x, 'Flutuador limpo', X + 28, fy + 48, '600 32px ' + FB, '#C9CED4'); txt(x, fmt(F.ok, 0) + ' de ' + fmt(F.tot, 0) + ' m²', X + 28, fy + 86, '400 24px ' + FB, '#9AA5B0');
+    txt(x, L.hach ? 'Flutuador – ' + L.adj : 'Flutuador limpo', X + 28, fy + 48, '600 32px ' + FB, '#C9CED4'); txt(x, fmt(F.ok, 0) + ' de ' + fmt(F.tot, 0) + ' m²', X + 28, fy + 86, '400 24px ' + FB, '#9AA5B0');
     x.textAlign = 'right'; txt(x, pc(F.ok / F.tot), X + gw - 24, fy + 120, '700 84px ' + FD, '#FFFFFF'); x.textAlign = 'left';
-    x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(X + 28, fy + 132, gw - 56, 8); x.fillStyle = C.limpo; x.fillRect(X + 28, fy + 132, (gw - 56) * Math.min(1, F.ok / F.tot), 8);
+    x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(X + 28, fy + 132, gw - 56, 8); x.fillStyle = L.hach ? '#FFFFFF' : C.limpo; x.fillRect(X + 28, fy + 132, (gw - 56) * Math.min(1, F.ok / F.tot), 8);
     x.fillStyle = '#16A085'; x.strokeStyle = C.ink; x.lineWidth = 3; x.beginPath(); x.arc(56, fy + 210, 14, 0, 2 * Math.PI); x.fill(); x.stroke();
     txt(x, 'BV do flutuador (2 por porão)', 84, fy + 219, '500 26px ' + FB);
     x.fillStyle = '#fff'; x.strokeStyle = C.bvC; x.lineWidth = 4; x.beginPath(); x.arc(510, fy + 210, 12, 0, 2 * Math.PI); x.fill(); x.stroke(); txt(x, 'BV do costado', 536, fy + 219, '500 26px ' + FB);
