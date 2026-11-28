@@ -344,7 +344,7 @@ var hs=location.hash.slice(1).split('&');st.tq=(hs[0]||'TQ-61006').replace(/[^A-
 $('ttl').textContent=st.tq+' · teto';$('ver3d').href='tanques/'+st.tq+'.html';$('costado').href='levantamento.html#'+st.tq;
 msg('Carregando '+st.tq+'…',true);
 fetch('tanques/'+st.tq+'.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){
-  D=parse(t);build();$('pF').disabled=!FS.length;if(!FS.length)$('pF').title='Este tanque ainda não tem o flutuador no 3D';if(hs.indexOf('flutuador')>=0&&FS.length){st.parte='f';setParte('f');}$('base').textContent=D.sit?'último levantamento, '+D.sit:'sem levantamento';$('dt').value=today();
+  D=parse(t);build();if(t.indexOf('id="levantamento-manual"')<0){var ac=$('costado');if(t.indexOf('const FUNDO=')>=0){ac.href='levantamento_fundo.html#'+st.tq;ac.textContent='Fundo';}else ac.hidden=true;}$('pF').disabled=!FS.length;if(!FS.length)$('pF').title='Este tanque ainda não tem o flutuador no 3D';if(hs.indexOf('flutuador')>=0&&FS.length){st.parte='f';setParte('f');}$('base').textContent=D.sit?'último levantamento, '+D.sit:'sem levantamento';$('dt').value=today();
   var had=loadDraft();size();summary();msg(had?'Rascunho do teto recuperado neste navegador.':'',true);
 }).catch(function(e){msg(e.message==='semteto'?st.tq+' não tem teto flutuante no 3D.':'Não foi possível carregar '+st.tq+'. Abra pelo site (GitHub Pages).',false);});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(D)draw();});

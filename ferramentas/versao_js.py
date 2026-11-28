@@ -3,7 +3,7 @@
 # para o navegador e o GitHub Pages não usarem uma cópia antiga do desenho do PNG. Rodar sempre que planificacao.js mudar.
 import hashlib, re, glob, os
 raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-for js in ('planificacao.js', 'planificacao_teto.js'):
+for js in ('planificacao.js', 'planificacao_teto.js', 'planificacao_fundo.js'):
     v = hashlib.sha1(open(os.path.join(raiz, js), 'rb').read()).hexdigest()[:8]
     for f in sorted(glob.glob(os.path.join(raiz, 'tanques', '*.html'))):
         t = open(f, encoding='utf-8').read()

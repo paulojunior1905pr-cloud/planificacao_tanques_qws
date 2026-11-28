@@ -466,7 +466,7 @@ window.addEventListener('resize',function(){ clearTimeout(rz); rz=setTimeout(fun
 window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if (h && h!==st.tq && [].some.call(sel.options,function(o){return o.value===h;})){ sel.value=h; loadTank(h); } });
 setLvl(1);
 fetch('tanques.json',{cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(L){
-  L.filter(function(t){ return /pintura/i.test(t.descricao||''); }).forEach(function(t){ var o=document.createElement('option'); o.value=t.id; o.textContent=t.id; sel.appendChild(o); });
+  L.filter(function(t){ return /pintura/i.test(t.descricao||'') && /costado/i.test(t.descricao||''); }).forEach(function(t){ var o=document.createElement('option'); o.value=t.id; o.textContent=t.id; sel.appendChild(o); });
   var h=location.hash.slice(1); if (![].some.call(sel.options,function(o){return o.value===h;})) h=sel.options[0].value;
   sel.value=h; loadTank(h);
 }).catch(function(){ msg('Não foi possível ler a lista de tanques. Abra pelo site (GitHub Pages).',false); });
