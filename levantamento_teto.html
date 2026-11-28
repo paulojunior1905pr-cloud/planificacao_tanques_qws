@@ -146,6 +146,17 @@ textarea{width:100%;min-height:70px;resize:vertical;box-sizing:border-box}
 'use strict';
 var C={limpo:'#2E86C1',sujo:'#D9D2C3',sujoE:'#A8A292',ink:'#1B2430',muted:'#5B6672',bv:'#E67E22',bvC:'#C62828'};
 var HM=0.25; // células de 0,25 m × 0,25 m
+// etapa do teto: limpeza (padrão) ou pintura, se a página do 3D tiver const TETO_ETAPA (TQ-61007: só Acabamento, Paulo 28/11/2026)
+var LB={sim:'Limpo',nao:'Não limpo',adj:'limpo',adjF:'limpa',acao:'limpeza',doneE:'rgba(255,255,255,0.75)',hach:false};
+function etapa(E){if(!E)return;LB={sim:E.sim||E.nome,nao:E.nao||'Não iniciada',adj:(E.sim||E.nome).toLowerCase(),adjF:(E.sim||E.nome).toLowerCase(),acao:(E.nome||'pintura').toLowerCase(),doneE:'#8A9096',hach:!!E.hachura};
+  C.limpo=E.cor||C.limpo;C.sujo='#E4E6E8';C.sujoE='#A9AFB5';C.meter='#1C1C1C';$('altH').innerHTML='<th>Fiada</th><th>Chapa</th><th>Área m²</th><th>'+LB.sim+'</th>';
+  $('e1').innerHTML='<span class="sw" style="background:linear-gradient(135deg,#fff 50%,#1C1C1C 50%)"></span>'+LB.sim;$('e0').innerHTML='<span class="sw n"></span>'+LB.nao;
+  $('eyb').textContent='Teto flutuante · '+LB.acao+' do lençol · levantamento manual';  $('mAnd').textContent='Parcial';$('obs').placeholder='Ex.: fiadas 20 a 24 com acabamento só até a BV alta';
+  ['hintL','hintF'].forEach(function(id){var h=$(id);h.textContent=h.textContent.replace(/\(limpo\)/g,'('+LB.adj+')').replace(/\(não limpo\)/g,'('+LB.nao.toLowerCase()+')').replace('Limpeza parcial','Parcial').replace('a parte limpa','a parte com '+LB.adj);});}
+var HP=null;function hatch(){if(HP)return HP;var c=document.createElement('canvas');c.width=c.height=12;var y=c.getContext('2d');y.fillStyle=C.sujo;y.fillRect(0,0,12,12);y.strokeStyle='#B4B9BE';y.lineWidth=1.2;y.beginPath();y.moveTo(0,12);y.lineTo(12,0);y.moveTo(-6,6);y.lineTo(6,-6);y.moveTo(6,18);y.lineTo(18,6);y.stroke();return(HP=ctx.createPattern(c,'repeat'));}
+function swS(){return LB.hach?'<span class="sw" style="background:linear-gradient(135deg,#fff 50%,#1C1C1C 50%)"></span>':'<span class="sw" style="background:'+C.limpo+'"></span>';}
+function swN(){return LB.hach?'<span class="sw n"></span>':'<span class="sw" style="background:'+C.sujo+'"></span>';}
+function fillNao(){return LB.hach?hatch():C.sujo;}
 var $=function(id){return document.getElementById(id);};
 var cv=$('cv'),ctx=cv.getContext('2d'),sc=$('sc'),tip=$('tip');
 var st={tq:'',lvl:1,mode:'pin',zoom:1,nums:false,parte:'l'};
@@ -164,7 +175,7 @@ function parse(t){
   while((k=re.exec(num)))pts.push([+k[1],k[2]]);
   return {P:JSON.parse(m[1]),L:JSON.parse(m[2]),rp0:+(g(/RP0=([\d.]+)/)||36.937),pts:pts,
     rp1:+(g(/RP1=([\d.]+)/)||49.05),fs:JSON.parse(g(/const FLUT_S=(\[[\s\S]*?\]);/)||'[]'),fl:JSON.parse(g(/const FLUT_L=(\{[\s\S]*?\});/)||'{}'),
-    bvt:bvt?JSON.parse(bvt.replace(/'/g,'"')):[],sit:g(/Último levantamento: ([\d\/]+)/)||''};
+    bvt:bvt?JSON.parse(bvt.replace(/'/g,'"')):[],E:(function(){var e=g(/const TETO_ETAPA=(\{[^\n]*?\});/);try{return e?Function('return '+e)():null;}catch(x){return null;}})(),sit:g(/Último levantamento: ([\d\/]+)/)||''};
 }
 function build(){
   R=D.rp0; CH=D.P.map(function(p,i){
@@ -203,9 +214,9 @@ function draw(){
   ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,W,H);
   ctx.lineJoin='round'; var cs=HM*S+0.6;
   if(st.parte==='f'){drawF();return;}
-  CH.forEach(function(c){path(c);ctx.fillStyle=c.p>=1?C.limpo:C.sujo;ctx.fill();
+  CH.forEach(function(c){path(c);ctx.fillStyle=c.p>=1?C.limpo:fillNao();ctx.fill();
     if(c.p>0&&c.p<1){ctx.save();path(c);ctx.clip();ctx.fillStyle=C.limpo;for(var j=0;j<c.c.length;j++)if(c.c[j])ctx.fillRect(PX(c.xs[j]-HM/2)-0.3,PY(c.ys[j]+HM/2)-0.3,cs,cs);ctx.restore();path(c);}
-    ctx.strokeStyle=c.p>0?'rgba(255,255,255,0.75)':C.sujoE;ctx.lineWidth=1;ctx.stroke();});
+    ctx.strokeStyle=c.p>0?LB.doneE:C.sujoE;ctx.lineWidth=1;ctx.stroke();});
   ctx.strokeStyle='#8A9096';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,R*S,0,7);ctx.stroke();
   // ângulos a cada 30°
   ctx.fillStyle=C.muted;ctx.font='600 12px IBM Plex Mono, monospace';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -229,9 +240,9 @@ function drawF(){
   ctx.fillStyle='#E4E7EA';ctx.beginPath();ctx.arc(CX,CY,D.rp0*S,0,7);ctx.fill();
   ctx.fillStyle='#8A9096';ctx.font='700 '+Math.max(14,Math.min(30,S*1.2))+'px Barlow Condensed, Arial Narrow, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText('LENÇOL',CX,CY-8);ctx.font='500 '+Math.max(11,Math.min(16,S*0.6))+'px Barlow, Arial, sans-serif';ctx.fillText('(marcado na parte Lençol)',CX,CY+16);
-  FS.forEach(function(s){setorPath(s.r0,s.r1,s.a0,s.a1);ctx.fillStyle=s.v>=1?C.limpo:C.sujo;ctx.fill();
+  FS.forEach(function(s){setorPath(s.r0,s.r1,s.a0,s.a1);ctx.fillStyle=s.v>=1?C.limpo:fillNao();ctx.fill();
     if(s.v>0&&s.v<1){setorPath(s.r0,s.r1,s.a0,s.a0+s.v*(s.a1-s.a0));ctx.fillStyle=C.limpo;ctx.fill();}
-    setorPath(s.r0,s.r1,s.a0,s.a1);ctx.strokeStyle=s.v>0?'rgba(255,255,255,0.8)':C.sujoE;ctx.lineWidth=1;ctx.stroke();});
+    setorPath(s.r0,s.r1,s.a0,s.a1);ctx.strokeStyle=s.v>0?LB.doneE:C.sujoE;ctx.lineWidth=1;ctx.stroke();});
   ctx.strokeStyle='#8A9096';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,R*S,0,7);ctx.stroke();
   ctx.fillStyle=C.muted;ctx.font='600 12px IBM Plex Mono, monospace';ctx.textAlign='center';ctx.textBaseline='middle';
   for(var a=0;a<360;a+=30){var t=a*Math.PI/180;ctx.fillText(a+'°',PX((R+1.6)*Math.sin(t)),PY((R+1.6)*Math.cos(t)));}
@@ -258,18 +269,18 @@ function tot(P){var t=0,ok=0,n=0;CH.forEach(function(c,i){var p=P(c,i);t+=c.ar;o
 function dl(v){var d=v*100;if(Math.abs(d)<0.05)return'<span class="delta">±0,0</span>';return'<span class="delta '+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+fmt(Math.abs(d),1)+' p.p.</span>';}
 function totF(P){var t=0,ok=0,n=0;FS.forEach(function(s,i){var p=P(s,i);t+=s.ar;ok+=s.ar*p;if(p>=1)n++;});return{t:t,ok:ok,v:t?ok/t:0,n:n};}
 function summaryF(){var a=totF(function(s){return s.v;}),b=totF(function(s,i){return fbase[i];});
-  $('cards').innerHTML='<div class="card"><div class="t"><span class="sw" style="background:'+C.limpo+'"></span>Limpo</div><div class="v">'+fmt(a.ok,0)+' m²</div>'+
-   '<div class="meter"><i class="base" style="width:'+(b.v*100)+'%"></i><i style="width:'+(a.v*100)+'%;background:'+C.limpo+'"></i></div><div class="s">'+a.n+' setores inteiros limpos · '+dl(a.v-b.v)+' desde a base</div></div>'+
-   '<div class="card"><div class="t"><span class="sw" style="background:'+C.sujo+'"></span>Não limpo</div><div class="v">'+fmt(a.t-a.ok,0)+' m²</div><div class="s">'+pc(1-a.v)+' do flutuador · '+FS.length+' setores, '+fmt(a.t,0)+' m² no total</div></div>'+
-   '<div class="card g"><div class="t">Flutuador limpo</div><div class="v" style="font-size:52px">'+pc(a.v)+'</div><div class="s">por área · base '+pc(b.v)+' · '+dl(a.v-b.v)+'</div></div>';
+  $('cards').innerHTML='<div class="card"><div class="t">'+swS()+LB.sim+'</div><div class="v">'+fmt(a.ok,0)+' m²</div>'+
+   '<div class="meter"><i class="base" style="width:'+(b.v*100)+'%"></i><i style="width:'+(a.v*100)+'%;background:'+(C.meter||C.limpo)+'"></i></div><div class="s">'+a.n+' setores inteiros '+(LB.hach?'com '+LB.adj:'limpos')+' · '+dl(a.v-b.v)+' desde a base</div></div>'+
+   '<div class="card"><div class="t">'+swN()+LB.nao+'</div><div class="v">'+fmt(a.t-a.ok,0)+' m²</div><div class="s">'+pc(1-a.v)+' do flutuador · '+FS.length+' setores, '+fmt(a.t,0)+' m² no total</div></div>'+
+   '<div class="card g"><div class="t">'+(LB.hach?'Flutuador – '+LB.adj:'Flutuador limpo')+'</div><div class="v" style="font-size:52px">'+pc(a.v)+'</div><div class="s">por área · base '+pc(b.v)+' · '+dl(a.v-b.v)+'</div></div>';
   var rows=[];FS.forEach(function(s,i){if(Math.abs(s.v-fbase[i])<0.0005)return;rows.push('<tr><td>P'+s.p+'</td><td>'+s.s+'</td><td>'+fmt(s.ar,2)+'</td><td><span class="was">'+fmt(fbase[i]*100,0)+' → </span><b>'+fmt(s.v*100,0)+'%</b></td></tr>');});
   $('alt').innerHTML=rows.length?rows.join(''):'<tr><td colspan="4" class="empty" style="text-align:left">Nenhum setor alterado ainda. Clique num setor do flutuador.</td></tr>';
   $('nAlt').textContent=rows.length?'· '+rows.length:'';}
 function summary(){if(st.parte==='f'){summaryF();return;}var a=tot(function(c){return c.p;}),b=tot(function(c,i){return base[i];});
-  $('cards').innerHTML='<div class="card"><div class="t"><span class="sw" style="background:'+C.limpo+'"></span>Limpo</div><div class="v">'+fmt(a.ok,0)+' m²</div>'+
-   '<div class="meter"><i class="base" style="width:'+(b.v*100)+'%"></i><i style="width:'+(a.v*100)+'%;background:'+C.limpo+'"></i></div><div class="s">'+a.n+' chapas inteiras limpas · '+dl(a.v-b.v)+' desde a base</div></div>'+
-   '<div class="card"><div class="t"><span class="sw" style="background:'+C.sujo+'"></span>Não limpo</div><div class="v">'+fmt(a.t-a.ok,0)+' m²</div><div class="s">'+pc(1-a.v)+' do lençol · '+CH.length+' chapas, '+fmt(a.t,0)+' m² no total</div></div>'+
-   '<div class="card g"><div class="t">Lençol limpo</div><div class="v" style="font-size:52px">'+pc(a.v)+'</div><div class="s">por área · base '+pc(b.v)+' · '+dl(a.v-b.v)+'</div></div>';
+  $('cards').innerHTML='<div class="card"><div class="t">'+swS()+LB.sim+'</div><div class="v">'+fmt(a.ok,0)+' m²</div>'+
+   '<div class="meter"><i class="base" style="width:'+(b.v*100)+'%"></i><i style="width:'+(a.v*100)+'%;background:'+(C.meter||C.limpo)+'"></i></div><div class="s">'+a.n+' chapas inteiras '+(LB.hach?'com '+LB.adj:'limpas')+' · '+dl(a.v-b.v)+' desde a base</div></div>'+
+   '<div class="card"><div class="t">'+swN()+LB.nao+'</div><div class="v">'+fmt(a.t-a.ok,0)+' m²</div><div class="s">'+pc(1-a.v)+' do lençol · '+CH.length+' chapas, '+fmt(a.t,0)+' m² no total</div></div>'+
+   '<div class="card g"><div class="t">'+(LB.hach?'Lençol – '+LB.adj:'Lençol limpo')+'</div><div class="v" style="font-size:52px">'+pc(a.v)+'</div><div class="s">por área · base '+pc(b.v)+' · '+dl(a.v-b.v)+'</div></div>';
   var rows=[];CH.forEach(function(c,i){if(Math.abs(c.p-base[i])<0.0005)return;rows.push('<tr><td>'+c.f+'</td><td>'+c.n+'</td><td>'+fmt(c.ar,2)+'</td><td><span class="was">'+fmt(base[i]*100,0)+' → </span><b>'+fmt(c.p*100,0)+'%</b></td></tr>');});
   $('alt').innerHTML=rows.length?rows.join(''):'<tr><td colspan="4" class="empty" style="text-align:left">Nenhuma chapa alterada ainda. Clique ou arraste no lençol.</td></tr>';
   $('nAlt').textContent=rows.length?'· '+rows.length:'';}
@@ -280,21 +291,21 @@ function saveDraft(){ try{ localStorage.removeItem(key()); }catch(e){} } // semp
 function loadDraft(){ saveDraft(); return false; }
 function resultF(){var a=totF(function(s){return s.v;}),r4=function(x){return Math.round(x*10000)/10000;},L={},alt=[];
   FS.forEach(function(s,i){L[s.k]=r4(s.v);if(Math.abs(s.v-fbase[i])>0.0005)alt.push(s.k);});
-  return{tanque:st.tq,parte:'teto flutuante (flutuador)',data:$('dt').value,fonte:'levantamento manual site',base:D.sit,obs:$('obs').value.trim(),
+  return{tanque:st.tq,parte:'teto flutuante (flutuador)',etapa:LB.hach?LB.sim:'limpeza',data:$('dt').value,fonte:'levantamento manual site',base:D.sit,obs:$('obs').value.trim(),
     resumo:{areaTotal:Math.round(a.t*10)/10,limpoM2:Math.round(a.ok*10)/10,limpo:r4(a.v)},
     nota:'valores absolutos: fração limpa de cada setor (0 a 1); chave da página 3D: FLUT_L["P1-interno"]',alterados:alt,limpeza:L};}
 function result(onlyChanged){var a=tot(function(c){return c.p;}),r4=function(x){return Math.round(x*10000)/10000;};
   var L=CH.filter(function(c){return !onlyChanged||Math.abs(c.p-base[c.i])>0.0005;}).map(function(c){var o={fiada:c.f,chapa:c.n,area:c.ar,limpo:r4(c.p)};if(Math.abs(c.p-base[c.i])>0.0005)o.alterada=true;return o;});
-  return{tanque:st.tq,parte:'teto flutuante (lençol)',data:$('dt').value,base:D.sit,origem:'levantamento manual no site',obs:$('obs').value.trim(),
+  return{tanque:st.tq,parte:'teto flutuante (lençol)',etapa:LB.hach?LB.sim:'limpeza',data:$('dt').value,base:D.sit,origem:'levantamento manual no site',obs:$('obs').value.trim(),
     resumo:{areaTotal:Math.round(a.t*10)/10,limpoM2:Math.round(a.ok*10)/10,limpo:r4(a.v)},
     nota:'limpo = fração limpa da chapa (0 a 1); chave da página 3D: ROOF_L["fiada-chapa"]',chapas:L};}
 function save(name,data,type){try{var u=URL.createObjectURL(new Blob([data],{type:type})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove();},1500);msg('Arquivo '+name+' baixado.',true);}catch(e){msg('Não foi possível baixar o arquivo.',false);}}
 function nome(ext){return st.tq+(st.parte==='f'?'_flutuador':'_teto')+'_levantamento_manual_'+brDate($('dt').value).replace(/\//g,'-')+'.'+ext;}
 $('dJson').onclick=function(){save(nome('json'),JSON.stringify(st.parte==='f'?resultF():result(false),null,1),'application/json');};
-$('dCsv').onclick=function(){if(st.parte==='f'){var F=resultF(),Q=['Tanque;Data;Porao;Setor;Area (m2);Limpo (%);Alterado'];
+$('dCsv').onclick=function(){if(st.parte==='f'){var F=resultF(),Q=['Tanque;Data;Porao;Setor;Area (m2);'+LB.sim+' (%);Alterado'];
     FS.forEach(function(s){Q.push([F.tanque,brDate(F.data),'P'+s.p,s.s,fmt(s.ar,2),fmt(s.v*100,1),F.alterados.indexOf(s.k)>=0?'sim':''].join(';'));});
     Q.push('');Q.push(['Resumo','','','',fmt(F.resumo.areaTotal,1),fmt(F.resumo.limpo*100,1),''].join(';'));save(nome('csv'),'\ufeff'+Q.join('\r\n'),'text/csv;charset=utf-8');return;}
-  var R=result(false),L=['Tanque;Data;Fiada;Chapa;Area (m2);Limpo (%);Alterada'];
+  var R=result(false),L=['Tanque;Data;Fiada;Chapa;Area (m2);'+LB.sim+' (%);Alterada'];
   R.chapas.forEach(function(c){L.push([R.tanque,brDate(R.data),c.fiada,c.chapa,fmt(c.area,2),fmt(c.limpo*100,1),c.alterada?'sim':''].join(';'));});
   L.push('');L.push(['Resumo','','','',fmt(R.resumo.areaTotal,1),fmt(R.resumo.limpo*100,1),''].join(';'));save(nome('csv'),'﻿'+L.join('\r\n'),'text/csv;charset=utf-8');};
 $('send').onclick=function(){var F=st.parte==='f',R=F?resultF():result(true),txt='Levantamento manual do '+(F?'flutuador ':'teto ')+R.tanque+' '+brDate(R.data)+'\n'+JSON.stringify(R);
@@ -305,10 +316,10 @@ function press(ids,on){ids.forEach(function(id){$(id).setAttribute('aria-pressed
 function setLvl(L){st.lvl=L;press(['e1','e0'],'e'+L);$('mAnd').disabled=L===0;if(L===0&&st.mode==='and')setMode('pin');}
 function setMode(m){st.mode=m;press(['mPin','mAnd'],m==='pin'?'mPin':'mAnd');}
 function setParte(p){if(p==='f'&&!FS.length)return;st.parte=p;press(['pL','pF'],p==='f'?'pF':'pL');var F=p==='f';
-  $('eyb').textContent='Teto flutuante · limpeza do '+(F?'flutuador':'lençol')+' · levantamento manual';$('ttl').textContent=st.tq+(F?' · flutuador':' · teto');
+  $('eyb').textContent='Teto flutuante · '+LB.acao+' do '+(F?'flutuador':'lençol')+' · levantamento manual';$('ttl').textContent=st.tq+(F?' · flutuador':' · teto');
   $('hintL').hidden=F;$('hintF').hidden=!F;$('numsT').textContent=F?'Porão-setor':'Fiada-chapa';$('altT').textContent=F?'Setores alterados':'Chapas alteradas';
-  $('altH').innerHTML=F?'<th>Porão</th><th>Setor</th><th>Área m²</th><th>Limpo</th>':'<th>Fiada</th><th>Chapa</th><th>Área m²</th><th>Limpo</th>';
-  $('mPin').textContent=F?'Setor inteiro':'Chapa inteira / área';$('mAnd').title=F?'Clique marca o % indicado do setor como limpo, a partir do início do porão':'Clique marca o % indicado da chapa como limpo, a partir do lado leste';
+  $('altH').innerHTML=F?'<th>Porão</th><th>Setor</th><th>Área m²</th><th>'+LB.sim+'</th>':'<th>Fiada</th><th>Chapa</th><th>Área m²</th><th>'+LB.sim+'</th>';
+  $('mPin').textContent=F?'Setor inteiro':'Chapa inteira / área';$('mAnd').title=F?'Clique marca o % indicado do setor como '+LB.adj+', a partir do início do porão':'Clique marca o % indicado da chapa como '+LB.adj+', a partir do lado leste';
   tip.hidden=true;if(D){size();summary();}}
 $('pL').onclick=function(){setParte('l');};$('pF').onclick=function(){setParte('f');};
 $('e1').onclick=function(){setLvl(1);};$('e0').onclick=function(){setLvl(0);};
@@ -328,9 +339,9 @@ var down=null;
 cv.addEventListener('pointerdown',function(e){if(e.button!==0||!D)return;down=pos(e);cv.setPointerCapture(e.pointerId);tip.hidden=true;});
 cv.addEventListener('pointermove',function(e){if(!D)return;var p=pos(e);
   if(down){if(st.mode==='pin'&&st.parte==='l'&&(Math.abs(p[0]-down[0])>5||Math.abs(p[1]-down[1])>5)){selRect=[down[0],down[1],p[0],p[1]];draw();}return;}
-  if(st.parte==='f'){var s=findS(MX(p[0]),MY(p[1]));if(!s){tip.hidden=true;return;}tip.innerHTML='<b>Porão P'+s.p+' · '+s.s+'</b><br>'+fmt(s.ar,2)+' m² · limpo '+fmt(s.v*100,0)+'%';tip.hidden=false;}
+  if(st.parte==='f'){var s=findS(MX(p[0]),MY(p[1]));if(!s){tip.hidden=true;return;}tip.innerHTML='<b>Porão P'+s.p+' · '+s.s+'</b><br>'+fmt(s.ar,2)+' m² · '+LB.adj+' '+fmt(s.v*100,0)+'%';tip.hidden=false;}
   else{var c=find(MX(p[0]),MY(p[1]));if(!c){tip.hidden=true;return;}
-  tip.innerHTML='<b>Fiada '+c.f+' · chapa '+c.n+'</b><br>'+fmt(c.ar,2)+' m² · limpo '+fmt(c.p*100,0)+'%';tip.hidden=false;
+  tip.innerHTML='<b>Fiada '+c.f+' · chapa '+c.n+'</b><br>'+fmt(c.ar,2)+' m² · '+LB.adj+' '+fmt(c.p*100,0)+'%';tip.hidden=false;
   }
   var tx=p[0]+14,ty=p[1]+14;if(tx+tip.offsetWidth>W-4)tx=p[0]-tip.offsetWidth-10;if(ty+tip.offsetHeight>H)ty=p[1]-tip.offsetHeight-10;tip.style.left=tx+'px';tip.style.top=ty+'px';});
 cv.addEventListener('pointerleave',function(){if(!down)tip.hidden=true;});
@@ -344,7 +355,7 @@ var hs=location.hash.slice(1).split('&');st.tq=(hs[0]||'TQ-61006').replace(/[^A-
 $('ttl').textContent=st.tq+' · teto';$('ver3d').href='tanques/'+st.tq+'.html';$('costado').href='levantamento.html#'+st.tq;
 msg('Carregando '+st.tq+'…',true);
 fetch('tanques/'+st.tq+'.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){
-  D=parse(t);build();if(t.indexOf('id="levantamento-manual"')<0){var ac=$('costado');if(t.indexOf('const FUNDO=')>=0){ac.href='levantamento_fundo.html#'+st.tq;ac.textContent='Fundo';}else ac.hidden=true;}$('pF').disabled=!FS.length;if(!FS.length)$('pF').title='Este tanque ainda não tem o flutuador no 3D';if(hs.indexOf('flutuador')>=0&&FS.length){st.parte='f';setParte('f');}$('base').textContent=D.sit?'último levantamento, '+D.sit:'sem levantamento';$('dt').value=today();
+  D=parse(t);etapa(D.E);build();if(t.indexOf('id="levantamento-manual"')<0){var ac=$('costado');if(t.indexOf('const FUNDO=')>=0){ac.href='levantamento_fundo.html#'+st.tq;ac.textContent='Fundo';}else ac.hidden=true;}$('pF').disabled=!FS.length;if(!FS.length)$('pF').title='Este tanque ainda não tem o flutuador no 3D';if(hs.indexOf('flutuador')>=0&&FS.length){st.parte='f';setParte('f');}$('base').textContent=D.sit?'último levantamento, '+D.sit:'sem levantamento';$('dt').value=today();
   var had=loadDraft();size();summary();msg(had?'Rascunho do teto recuperado neste navegador.':'',true);
 }).catch(function(e){msg(e.message==='semteto'?st.tq+' não tem teto flutuante no 3D.':'Não foi possível carregar '+st.tq+'. Abra pelo site (GitHub Pages).',false);});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(D)draw();});
