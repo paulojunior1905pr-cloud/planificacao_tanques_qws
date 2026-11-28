@@ -126,7 +126,7 @@ textarea{width:100%;min-height:70px;resize:vertical;box-sizing:border-box}
   <div class="box">
     <h2>Chapas alteradas <span id="nAlt" style="font:500 14px var(--f-b);color:var(--muted)"></span></h2>
     <div class="aviso" id="aviso" hidden></div>
-    <div class="tbl"><table><thead><tr><th>Chapa</th><th>Tipo</th><th>Área m²</th><th>WAB2</th><th>Acab. 2930</th></tr></thead><tbody id="alt"></tbody></table></div>
+    <div class="tbl"><table><thead><tr><th>Chapa</th><th>Tipo</th><th>WAB2</th><th>Acab. 2930</th></tr></thead><tbody id="alt"></tbody></table></div>
   </div>
   <div class="box">
     <h2>Enviar resultado</h2>
@@ -233,12 +233,12 @@ function applyRect(a,b,cc,d){var xa=MX(Math.min(a,cc)),xb=MX(Math.max(a,cc)),yb=
 function tot(e,b){var t=0,ok=0,n=0;CH.forEach(function(c,i){var p=b?base[i][e]:c.ps[e];t+=c.ar;ok+=c.ar*p;if(p>=1)n++;});return{t:t,ok:ok,v:ok/t,n:n};}
 function dl(v){var d=v*100;if(Math.abs(d)<0.05)return'<span class="delta">±0,0</span>';return'<span class="delta '+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+fmt(Math.abs(d),1)+' p.p.</span>';}
 function card(e){var a=tot(e),b=tot(e,1);return'<div class="card"><div class="t"><span class="sw" style="background:'+C.e[e]+'"></span>'+ETAPA[e]+'</div><div class="v">'+pc(a.v)+'</div>'+
-  '<div class="meter"><i class="base" style="width:'+(b.v*100)+'%"></i><i style="width:'+(a.v*100)+'%;background:'+C.e[e]+'"></i></div><div class="s">'+fmt(a.ok,0)+' de '+fmt(a.t,0)+' m² · '+a.n+' de '+CH.length+' chapas · '+dl(a.v-b.v)+'</div></div>';}
+  '<div class="meter"><i class="base" style="width:'+(b.v*100)+'%"></i><i style="width:'+(a.v*100)+'%;background:'+C.e[e]+'"></i></div><div class="s">'+a.n+' de '+CH.length+' chapas · '+dl(a.v-b.v)+'</div></div>';}
 function summary(){var w=tot(0),a=tot(1),bw=tot(0,1),ba=tot(1,1),g=(w.v+a.v)/2,bg=(bw.v+ba.v)/2;
   $('cards').innerHTML=card(0)+card(1)+'<div class="card g"><div class="t">Avanço do fundo</div><div class="v" style="font-size:52px">'+pc(g)+'</div><div class="s">média de WAB2 e Acabamento 2930 · base '+pc(bg)+' · '+dl(g-bg)+'</div></div>';
   var rows=[],cell=function(i,e){var c=CH[i],was=base[i][e],now=c.ps[e];return Math.abs(now-was)<0.0005?fmt(now*100,0)+'%':'<span class="was">'+fmt(was*100,0)+' → </span><b>'+fmt(now*100,0)+'%</b>';};
-  CH.forEach(function(c,i){if(Math.abs(c.ps[0]-base[i][0])<0.0005&&Math.abs(c.ps[1]-base[i][1])<0.0005)return;rows.push('<tr><td>'+c.id+'</td><td>'+c.t+'</td><td>'+fmt(c.ar,2)+'</td><td>'+cell(i,0)+'</td><td>'+cell(i,1)+'</td></tr>');});
-  $('alt').innerHTML=rows.length?rows.join(''):'<tr><td colspan="5" class="empty" style="text-align:left">Nenhuma chapa alterada ainda. Clique ou arraste no fundo.</td></tr>';
+  CH.forEach(function(c,i){if(Math.abs(c.ps[0]-base[i][0])<0.0005&&Math.abs(c.ps[1]-base[i][1])<0.0005)return;rows.push('<tr><td>'+c.id+'</td><td>'+c.t+'</td><td>'+cell(i,0)+'</td><td>'+cell(i,1)+'</td></tr>');});
+  $('alt').innerHTML=rows.length?rows.join(''):'<tr><td colspan="4" class="empty" style="text-align:left">Nenhuma chapa alterada ainda. Clique ou arraste no fundo.</td></tr>';
   $('nAlt').textContent=rows.length?'· '+rows.length:'';
   var inc=CH.filter(function(c){return c.ps[1]>c.ps[0]+0.001;});$('aviso').hidden=!inc.length;
   if(inc.length)$('aviso').textContent='Atenção: '+inc.length+' chapa(s) com mais Acabamento 2930 do que WAB2 ('+inc.slice(0,6).map(function(c){return c.id;}).join(', ')+(inc.length>6?'…':'')+'). Confira antes de enviar.';}
@@ -281,7 +281,7 @@ cv.addEventListener('pointerdown',function(e){if(e.button!==0||!D)return;down=po
 cv.addEventListener('pointermove',function(e){if(!D)return;var p=pos(e);
   if(down){if(st.mode==='pin'&&(Math.abs(p[0]-down[0])>5||Math.abs(p[1]-down[1])>5)){selRect=[down[0],down[1],p[0],p[1]];draw();}return;}
   var c=find(MX(p[0]),MY(p[1]));if(!c){tip.hidden=true;return;}
-  tip.innerHTML='<b>'+(c.t==='anular'?'Anular ':'Chapa ')+c.id+'</b> · '+c.t+'<br>'+fmt(c.ar,2)+' m² · WAB2 '+fmt(c.ps[0]*100,0)+'% · Acab. '+fmt(c.ps[1]*100,0)+'%';tip.hidden=false;
+  tip.innerHTML='<b>'+(c.t==='anular'?'Anular ':'Chapa ')+c.id+'</b> · '+c.t+'<br>WAB2 '+fmt(c.ps[0]*100,0)+'% · Acab. '+fmt(c.ps[1]*100,0)+'%';tip.hidden=false;
   var tx=p[0]+14,ty=p[1]+14;if(tx+tip.offsetWidth>W-4)tx=p[0]-tip.offsetWidth-10;if(ty+tip.offsetHeight>H)ty=p[1]-tip.offsetHeight-10;tip.style.left=tx+'px';tip.style.top=ty+'px';});
 cv.addEventListener('pointerleave',function(){if(!down)tip.hidden=true;});
 cv.addEventListener('pointerup',function(e){if(!down)return;var s=down;down=null;if(selRect){var r=selRect;selRect=null;applyRect(r[0],r[1],r[2],r[3]);return;}
