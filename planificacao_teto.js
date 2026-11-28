@@ -9,7 +9,7 @@
     ink: '#1B2430', muted: '#5B6672', bv: '#E67E22', bvC: '#C62828', card: '#F4F5F3', cardEdge: '#D3D8D4' };
   var FD = "'Barlow Condensed','Arial Narrow',Arial,sans-serif", FB = "'IBM Plex Sans',Arial,sans-serif", FM = "'IBM Plex Mono','Courier New',monospace";
   var RS = 49.25; // raio do costado (m)
-  var BVT = [[0, 22.2, 'baixa'], [60, 22.2, 'baixa'], [120, 22.2, 'baixa'], [180, 22.2, 'baixa'], [240, 22.2, 'baixa'], [300, 22.2, 'baixa'], [48.5, 35.8, 'alta'], [253, 35.8, 'alta']];
+  var BVT = (function () { try { var b = Function('return typeof BVT !== "undefined" ? BVT : null')(); if (b && b.length) return b; } catch (e) {} return null; })() || [[0, 22.2, 'baixa'], [60, 22.2, 'baixa'], [120, 22.2, 'baixa'], [180, 22.2, 'baixa'], [240, 22.2, 'baixa'], [300, 22.2, 'baixa'], [48.5, 35.8, 'alta'], [253, 35.8, 'alta']];
   function g(n) { try { return eval(n); } catch (e) { return undefined; } }
   function fmt(x, d) { return x.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
