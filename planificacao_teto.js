@@ -201,7 +201,7 @@
     x.strokeStyle = C.shell; x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, F.rp1 * s, 0, 2 * Math.PI); x.stroke();
     // número do porão (no setor interno) e BVs do flutuador
     var R = Math.PI / 180;
-    for (var k = 0; k < 72; k++) { var p = k + 1, am = 107.5 - 5 * k, t = am * R, rl = (F.rp0 + 40.6) / 2;
+    for (var k = 0; k < 72; k++) { var p = k + 1, si = F.se.filter(function (d) { return d.p === p; })[0], am = si ? (si.a0 + si.a1) / 2 : 107.5 - 5 * k, t = am * R, rl = (F.rp0 + 40.6) / 2; // posição do nº pelo próprio setor (FLUT_S)
       x.save(); x.translate(cx + rl * s * Math.sin(t), cy - rl * s * Math.cos(t)); var aa = ((am % 360) + 360) % 360; x.rotate(aa > 90 && aa < 270 ? t + Math.PI : t);
       x.fillStyle = C.ink; x.font = '700 ' + Math.round(s * 0.95) + 'px ' + FB; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('P' + p, 0, 0); x.restore();
       var ab = (2.4 + 5 * k) * R; [43.0, 46.5].forEach(function (rb) {
