@@ -14,7 +14,7 @@
   // etapa: limpeza (padrão) ou pintura, se a página tiver const TETO_ETAPA (TQ-61007: só Acabamento, Paulo 28/11/2026)
   var L = { sim: 'Limpo', nao: 'Não limpo', adj: 'limpo', acao: 'limpeza', hach: false, doneE: 'rgba(255,255,255,0.75)' };
   function etapa() { var E = g('TETO_ETAPA'); if (!E || L.hach) return;
-    L = { sim: E.sim || E.nome, nao: E.nao || 'Não iniciada', adj: (E.sim || E.nome).toLowerCase(), acao: (E.nome || 'pintura').toLowerCase(), hach: !!E.hachura, doneE: '#8A9096' };
+    L = { sim: E.sim || E.nome, nao: E.nao || 'Não iniciada', adj: (E.sim || E.nome).toLowerCase(), acao: (E.nome || 'pintura').toLowerCase(), hach: !!E.hachura, semM2: !!E.semM2, sw: /^#f{3}(f{3})?$/i.test(E.cor || '') ? 'ACAB' : (E.cor || C.limpo), doneE: /^#f{3}(f{3})?$/i.test(E.cor || '') ? '#8A9096' : 'rgba(255,255,255,0.75)' };
     C.limpo = E.cor || C.limpo; C.sujo = '#E4E6E8'; C.sujoEdge = '#A9AFB5'; C.parc = '#F4F5F6'; }
   var HP = null;
   function nao(x) { if (!L.hach) return C.sujo; if (HP) return HP; var c = document.createElement('canvas'); c.width = c.height = 22; var y = c.getContext('2d');
@@ -105,9 +105,9 @@
   function cardGlobal(x, D, X, Y, w, h) {
     x.fillStyle = C.ink; x.fillRect(X, Y, w, h);
     txt(x, L.hach ? 'Lençol – ' + L.adj : 'Lençol limpo', X + 28, Y + 48, '600 32px ' + FB, '#C9CED4');
-    txt(x, fmt(D.ok, 0) + ' de ' + fmt(D.tot, 0) + ' m²', X + 28, Y + 86, '400 24px ' + FB, '#9AA5B0');
+    txt(x, L.semM2 ? D.nL + ' de ' + D.n + ' chapas com ' + L.adj : fmt(D.ok, 0) + ' de ' + fmt(D.tot, 0) + ' m²', X + 28, Y + 86, '400 24px ' + FB, '#9AA5B0');
     x.textAlign = 'right'; txt(x, pc(D.ok / D.tot), X + w - 24, Y + h - 30, '700 84px ' + FD, '#FFFFFF'); x.textAlign = 'left';
-    x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(X + 28, Y + h - 18, w - 56, 8); x.fillStyle = L.hach ? '#FFFFFF' : C.limpo; x.fillRect(X + 28, Y + h - 18, (w - 56) * Math.min(1, D.ok / D.tot), 8);
+    x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(X + 28, Y + h - 18, w - 56, 8); x.fillStyle = L.sw === 'ACAB' ? '#FFFFFF' : C.limpo; x.fillRect(X + 28, Y + h - 18, (w - 56) * Math.min(1, D.ok / D.tot), 8);
   }
   function cardItem(x, X, Y, w, h, f, nome, val, sub) {
     x.fillStyle = C.card; x.fillRect(X, Y, w, h); x.strokeStyle = C.cardEdge; x.lineWidth = 2; x.strokeRect(X + 1, Y + 1, w - 2, h - 2);
@@ -116,7 +116,8 @@
     if (val) { x.textAlign = 'right'; txt(x, val, X + w - 24, Y + h / 2 + 14, '700 46px ' + FD); x.textAlign = 'left'; }
   }
   function itens(D) {
-    return [[L.hach ? 'ACAB' : C.limpo, L.sim, fmt(D.ok, 0) + ' m²', pc(D.ok / D.tot) + ' do lençol'],
+    if (L.semM2) return [[L.sw || C.limpo, L.sim, pc(D.ok / D.tot), 'do lençol'], [HP || C.sujo, L.nao, pc(1 - D.ok / D.tot), 'do lençol']];
+    return [[L.hach ? L.sw : C.limpo, L.sim, fmt(D.ok, 0) + ' m²', pc(D.ok / D.tot) + ' do lençol'],
       [L.hach ? HP || C.sujo : C.sujo, L.nao, fmt(D.tot - D.ok, 0) + ' m²', pc(1 - D.ok / D.tot) + ' do lençol']];
   }
   function chaveBV(x, X, Y, so) { bvSw(x, X + 16, Y, 14); txt(x, 'BV do teto', X + 44, Y + 9, '500 26px ' + FB); if (so) return;
@@ -135,7 +136,7 @@
       var ly = 1110; txt(x, 'Legenda', PX, ly, '700 36px ' + FD);
       chaveBV(x, PX, ly + 60);
       txt(x, L.hach ? 'Só a pintura de acabamento (o tratamento não é acompanhado aqui).' : 'Limpeza em etapa única (limpo / não limpo). Não entra no avanço da pintura do costado.', PX, ly + 140, '400 26px ' + FB, C.muted);
-      txt(x, D.n + ' chapas do lençol em ' + D.fiadas.length + ' fiadas · ' + fmt(D.tot, 0) + ' m²', PX, ly + 186, '400 26px ' + FB, C.muted);
+      txt(x, D.n + ' chapas do lençol em ' + D.fiadas.length + ' fiadas' + (L.semM2 ? '' : ' · ' + fmt(D.tot, 0) + ' m²'), PX, ly + 186, '400 26px ' + FB, C.muted);
       if (D.sit) { x.textAlign = 'right'; txt(x, D.sit, W - 60, H - 40, '400 26px ' + FM, C.muted); x.textAlign = 'left'; }
       return cv;
     }
@@ -216,12 +217,12 @@
     x.textAlign = 'left'; x.textBaseline = 'alphabetic';
     // cartões (mesmo padrão do lençol)
     var fy = top + plan + 40; x.fillStyle = '#C0C5CA'; x.fillRect(40, fy - 14, W - 80, 1.5);
-    var it = [[L.hach ? 'ACAB' : C.limpo, L.sim, fmt(F.ok, 0) + ' m²', pc(F.ok / F.tot) + ' do flutuador'], [nao(x), L.nao, fmt(F.tot - F.ok, 0) + ' m²', pc(1 - F.ok / F.tot) + ' do flutuador']];
+    var it = L.semM2 ? [[L.sw || C.limpo, L.sim, pc(F.ok / F.tot), 'do flutuador'], [nao(x), L.nao, pc(1 - F.ok / F.tot), 'do flutuador']] : [[L.hach ? L.sw : C.limpo, L.sim, fmt(F.ok, 0) + ' m²', pc(F.ok / F.tot) + ' do flutuador'], [nao(x), L.nao, fmt(F.tot - F.ok, 0) + ' m²', pc(1 - F.ok / F.tot) + ' do flutuador']];
     var gw = 768, w3 = (W - 80 - gw - 48) / 2; it.forEach(function (e, k) { cardItem(x, 40 + k * (w3 + 24), fy, w3, 150, e[0], e[1], e[2], e[3]); });
     var X = W - 40 - gw; x.fillStyle = C.ink; x.fillRect(X, fy, gw, 150);
-    txt(x, L.hach ? 'Flutuador – ' + L.adj : 'Flutuador limpo', X + 28, fy + 48, '600 32px ' + FB, '#C9CED4'); txt(x, fmt(F.ok, 0) + ' de ' + fmt(F.tot, 0) + ' m²', X + 28, fy + 86, '400 24px ' + FB, '#9AA5B0');
+    txt(x, L.hach ? 'Flutuador – ' + L.adj : 'Flutuador limpo', X + 28, fy + 48, '600 32px ' + FB, '#C9CED4'); txt(x, L.semM2 ? F.nL + ' de ' + F.n + ' setores com ' + L.adj : fmt(F.ok, 0) + ' de ' + fmt(F.tot, 0) + ' m²', X + 28, fy + 86, '400 24px ' + FB, '#9AA5B0');
     x.textAlign = 'right'; txt(x, pc(F.ok / F.tot), X + gw - 24, fy + 120, '700 84px ' + FD, '#FFFFFF'); x.textAlign = 'left';
-    x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(X + 28, fy + 132, gw - 56, 8); x.fillStyle = L.hach ? '#FFFFFF' : C.limpo; x.fillRect(X + 28, fy + 132, (gw - 56) * Math.min(1, F.ok / F.tot), 8);
+    x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(X + 28, fy + 132, gw - 56, 8); x.fillStyle = L.sw === 'ACAB' ? '#FFFFFF' : C.limpo; x.fillRect(X + 28, fy + 132, (gw - 56) * Math.min(1, F.ok / F.tot), 8);
     x.fillStyle = '#16A085'; x.strokeStyle = C.ink; x.lineWidth = 3; x.beginPath(); x.arc(56, fy + 210, 14, 0, 2 * Math.PI); x.fill(); x.stroke();
     txt(x, 'BV do flutuador (2 por porão)', 84, fy + 219, '500 26px ' + FB);
     x.fillStyle = '#fff'; x.strokeStyle = C.bvC; x.lineWidth = 4; x.beginPath(); x.arc(510, fy + 210, 12, 0, 2 * Math.PI); x.fill(); x.stroke(); txt(x, 'BV do costado', 536, fy + 219, '500 26px ' + FB);

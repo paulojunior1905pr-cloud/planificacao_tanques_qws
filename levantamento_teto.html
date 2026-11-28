@@ -80,6 +80,7 @@ textarea{width:100%;min-height:70px;resize:vertical;box-sizing:border-box}
 .primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .msg{font:500 13px var(--f-b);min-height:1.2em}
 .msg.ok{color:var(--ok)}.msg.err{color:var(--warn)}
+.semm2 #altH th:nth-child(3),.semm2 #alt td:nth-child(3){display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -148,13 +149,13 @@ var C={limpo:'#2E86C1',sujo:'#D9D2C3',sujoE:'#A8A292',ink:'#1B2430',muted:'#5B66
 var HM=0.25; // células de 0,25 m × 0,25 m
 // etapa do teto: limpeza (padrão) ou pintura, se a página do 3D tiver const TETO_ETAPA (TQ-61007: só Acabamento, Paulo 28/11/2026)
 var LB={sim:'Limpo',nao:'Não limpo',adj:'limpo',adjF:'limpa',acao:'limpeza',doneE:'rgba(255,255,255,0.75)',hach:false};
-function etapa(E){if(!E)return;LB={sim:E.sim||E.nome,nao:E.nao||'Não iniciada',adj:(E.sim||E.nome).toLowerCase(),adjF:(E.sim||E.nome).toLowerCase(),acao:(E.nome||'pintura').toLowerCase(),doneE:'#8A9096',hach:!!E.hachura};
-  C.limpo=E.cor||C.limpo;C.sujo='#E4E6E8';C.sujoE='#A9AFB5';C.meter='#1C1C1C';$('altH').innerHTML='<th>Fiada</th><th>Chapa</th><th>Área m²</th><th>'+LB.sim+'</th>';
-  $('e1').innerHTML='<span class="sw" style="background:linear-gradient(135deg,#fff 50%,#1C1C1C 50%)"></span>'+LB.sim;$('e0').innerHTML='<span class="sw n"></span>'+LB.nao;
+function etapa(E){if(!E)return;LB={sim:E.sim||E.nome,nao:E.nao||'Não iniciada',adj:(E.sim||E.nome).toLowerCase(),adjF:(E.sim||E.nome).toLowerCase(),acao:(E.nome||'pintura').toLowerCase(),doneE:'#8A9096',hach:!!E.hachura,semM2:!!E.semM2,branco:/^#f{3}(f{3})?$/i.test(E.cor||'')};if(!LB.branco)LB.doneE='rgba(255,255,255,0.75)';
+  C.limpo=E.cor||C.limpo;C.sujo='#E4E6E8';C.sujoE='#A9AFB5';C.meter=LB.branco?'#1C1C1C':C.limpo;$('altH').innerHTML='<th>Fiada</th><th>Chapa</th><th>Área m²</th><th>'+LB.sim+'</th>';
+  $('e1').innerHTML=(LB.branco?'<span class="sw" style="background:linear-gradient(135deg,#fff 50%,#1C1C1C 50%)"></span>':'<span class="sw" style="background:'+C.limpo+'"></span>')+LB.sim;if(LB.semM2)document.body.classList.add('semm2');$('e0').innerHTML='<span class="sw n"></span>'+LB.nao;
   $('eyb').textContent='Teto flutuante · '+LB.acao+' do lençol · levantamento manual';  $('mAnd').textContent='Parcial';$('obs').placeholder='Ex.: fiadas 20 a 24 com acabamento só até a BV alta';
   ['hintL','hintF'].forEach(function(id){var h=$(id);h.textContent=h.textContent.replace(/\(limpo\)/g,'('+LB.adj+')').replace(/\(não limpo\)/g,'('+LB.nao.toLowerCase()+')').replace('Limpeza parcial','Parcial').replace('a parte limpa','a parte com '+LB.adj);});}
 var HP=null;function hatch(){if(HP)return HP;var c=document.createElement('canvas');c.width=c.height=12;var y=c.getContext('2d');y.fillStyle=C.sujo;y.fillRect(0,0,12,12);y.strokeStyle='#B4B9BE';y.lineWidth=1.2;y.beginPath();y.moveTo(0,12);y.lineTo(12,0);y.moveTo(-6,6);y.lineTo(6,-6);y.moveTo(6,18);y.lineTo(18,6);y.stroke();return(HP=ctx.createPattern(c,'repeat'));}
-function swS(){return LB.hach?'<span class="sw" style="background:linear-gradient(135deg,#fff 50%,#1C1C1C 50%)"></span>':'<span class="sw" style="background:'+C.limpo+'"></span>';}
+function swS(){return LB.hach&&LB.branco?'<span class="sw" style="background:linear-gradient(135deg,#fff 50%,#1C1C1C 50%)"></span>':'<span class="sw" style="background:'+C.limpo+'"></span>';}
 function swN(){return LB.hach?'<span class="sw n"></span>':'<span class="sw" style="background:'+C.sujo+'"></span>';}
 function fillNao(){return LB.hach?hatch():C.sujo;}
 var $=function(id){return document.getElementById(id);};
@@ -269,17 +270,17 @@ function tot(P){var t=0,ok=0,n=0;CH.forEach(function(c,i){var p=P(c,i);t+=c.ar;o
 function dl(v){var d=v*100;if(Math.abs(d)<0.05)return'<span class="delta">±0,0</span>';return'<span class="delta '+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+fmt(Math.abs(d),1)+' p.p.</span>';}
 function totF(P){var t=0,ok=0,n=0;FS.forEach(function(s,i){var p=P(s,i);t+=s.ar;ok+=s.ar*p;if(p>=1)n++;});return{t:t,ok:ok,v:t?ok/t:0,n:n};}
 function summaryF(){var a=totF(function(s){return s.v;}),b=totF(function(s,i){return fbase[i];});
-  $('cards').innerHTML='<div class="card"><div class="t">'+swS()+LB.sim+'</div><div class="v">'+fmt(a.ok,0)+' m²</div>'+
+  $('cards').innerHTML='<div class="card"><div class="t">'+swS()+LB.sim+'</div><div class="v">'+(LB.semM2?pc(a.v):fmt(a.ok,0)+' m²')+'</div>'+
    '<div class="meter"><i class="base" style="width:'+(b.v*100)+'%"></i><i style="width:'+(a.v*100)+'%;background:'+(C.meter||C.limpo)+'"></i></div><div class="s">'+a.n+' setores inteiros '+(LB.hach?'com '+LB.adj:'limpos')+' · '+dl(a.v-b.v)+' desde a base</div></div>'+
-   '<div class="card"><div class="t">'+swN()+LB.nao+'</div><div class="v">'+fmt(a.t-a.ok,0)+' m²</div><div class="s">'+pc(1-a.v)+' do flutuador · '+FS.length+' setores, '+fmt(a.t,0)+' m² no total</div></div>'+
+   '<div class="card"><div class="t">'+swN()+LB.nao+'</div><div class="v">'+(LB.semM2?pc(1-a.v):fmt(a.t-a.ok,0)+' m²')+'</div><div class="s">'+pc(1-a.v)+' do flutuador · '+FS.length+' setores'+(LB.semM2?'':', '+fmt(a.t,0)+' m² no total')+'</div></div>'+
    '<div class="card g"><div class="t">'+(LB.hach?'Flutuador – '+LB.adj:'Flutuador limpo')+'</div><div class="v" style="font-size:52px">'+pc(a.v)+'</div><div class="s">por área · base '+pc(b.v)+' · '+dl(a.v-b.v)+'</div></div>';
   var rows=[];FS.forEach(function(s,i){if(Math.abs(s.v-fbase[i])<0.0005)return;rows.push('<tr><td>P'+s.p+'</td><td>'+s.s+'</td><td>'+fmt(s.ar,2)+'</td><td><span class="was">'+fmt(fbase[i]*100,0)+' → </span><b>'+fmt(s.v*100,0)+'%</b></td></tr>');});
   $('alt').innerHTML=rows.length?rows.join(''):'<tr><td colspan="4" class="empty" style="text-align:left">Nenhum setor alterado ainda. Clique num setor do flutuador.</td></tr>';
   $('nAlt').textContent=rows.length?'· '+rows.length:'';}
 function summary(){if(st.parte==='f'){summaryF();return;}var a=tot(function(c){return c.p;}),b=tot(function(c,i){return base[i];});
-  $('cards').innerHTML='<div class="card"><div class="t">'+swS()+LB.sim+'</div><div class="v">'+fmt(a.ok,0)+' m²</div>'+
+  $('cards').innerHTML='<div class="card"><div class="t">'+swS()+LB.sim+'</div><div class="v">'+(LB.semM2?pc(a.v):fmt(a.ok,0)+' m²')+'</div>'+
    '<div class="meter"><i class="base" style="width:'+(b.v*100)+'%"></i><i style="width:'+(a.v*100)+'%;background:'+(C.meter||C.limpo)+'"></i></div><div class="s">'+a.n+' chapas inteiras '+(LB.hach?'com '+LB.adj:'limpas')+' · '+dl(a.v-b.v)+' desde a base</div></div>'+
-   '<div class="card"><div class="t">'+swN()+LB.nao+'</div><div class="v">'+fmt(a.t-a.ok,0)+' m²</div><div class="s">'+pc(1-a.v)+' do lençol · '+CH.length+' chapas, '+fmt(a.t,0)+' m² no total</div></div>'+
+   '<div class="card"><div class="t">'+swN()+LB.nao+'</div><div class="v">'+(LB.semM2?pc(1-a.v):fmt(a.t-a.ok,0)+' m²')+'</div><div class="s">'+pc(1-a.v)+' do lençol · '+CH.length+' chapas'+(LB.semM2?'':', '+fmt(a.t,0)+' m² no total')+'</div></div>'+
    '<div class="card g"><div class="t">'+(LB.hach?'Lençol – '+LB.adj:'Lençol limpo')+'</div><div class="v" style="font-size:52px">'+pc(a.v)+'</div><div class="s">por área · base '+pc(b.v)+' · '+dl(a.v-b.v)+'</div></div>';
   var rows=[];CH.forEach(function(c,i){if(Math.abs(c.p-base[i])<0.0005)return;rows.push('<tr><td>'+c.f+'</td><td>'+c.n+'</td><td>'+fmt(c.ar,2)+'</td><td><span class="was">'+fmt(base[i]*100,0)+' → </span><b>'+fmt(c.p*100,0)+'%</b></td></tr>');});
   $('alt').innerHTML=rows.length?rows.join(''):'<tr><td colspan="4" class="empty" style="text-align:left">Nenhuma chapa alterada ainda. Clique ou arraste no lençol.</td></tr>';
@@ -339,9 +340,9 @@ var down=null;
 cv.addEventListener('pointerdown',function(e){if(e.button!==0||!D)return;down=pos(e);cv.setPointerCapture(e.pointerId);tip.hidden=true;});
 cv.addEventListener('pointermove',function(e){if(!D)return;var p=pos(e);
   if(down){if(st.mode==='pin'&&st.parte==='l'&&(Math.abs(p[0]-down[0])>5||Math.abs(p[1]-down[1])>5)){selRect=[down[0],down[1],p[0],p[1]];draw();}return;}
-  if(st.parte==='f'){var s=findS(MX(p[0]),MY(p[1]));if(!s){tip.hidden=true;return;}tip.innerHTML='<b>Porão P'+s.p+' · '+s.s+'</b><br>'+fmt(s.ar,2)+' m² · '+LB.adj+' '+fmt(s.v*100,0)+'%';tip.hidden=false;}
+  if(st.parte==='f'){var s=findS(MX(p[0]),MY(p[1]));if(!s){tip.hidden=true;return;}tip.innerHTML='<b>Porão P'+s.p+' · '+s.s+'</b><br>'+(LB.semM2?'':fmt(s.ar,2)+' m² · ')+LB.adj+' '+fmt(s.v*100,0)+'%';tip.hidden=false;}
   else{var c=find(MX(p[0]),MY(p[1]));if(!c){tip.hidden=true;return;}
-  tip.innerHTML='<b>Fiada '+c.f+' · chapa '+c.n+'</b><br>'+fmt(c.ar,2)+' m² · '+LB.adj+' '+fmt(c.p*100,0)+'%';tip.hidden=false;
+  tip.innerHTML='<b>Fiada '+c.f+' · chapa '+c.n+'</b><br>'+(LB.semM2?'':fmt(c.ar,2)+' m² · ')+LB.adj+' '+fmt(c.p*100,0)+'%';tip.hidden=false;
   }
   var tx=p[0]+14,ty=p[1]+14;if(tx+tip.offsetWidth>W-4)tx=p[0]-tip.offsetWidth-10;if(ty+tip.offsetHeight>H)ty=p[1]-tip.offsetHeight-10;tip.style.left=tx+'px';tip.style.top=ty+'px';});
 cv.addEventListener('pointerleave',function(){if(!down)tip.hidden=true;});
