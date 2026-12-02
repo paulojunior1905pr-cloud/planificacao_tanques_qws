@@ -113,7 +113,7 @@ input[type=text]{font:500 14px var(--f-b);color:var(--ink);background:var(--pane
 </div>
 <div class="sheet">
   <div class="scroll" id="sc"><canvas id="cv"></canvas><div class="tip" id="tip" hidden></div></div>
-  <div class="hint">Vista de cima, norte para cima. Numeração do desenho do lençol: fileira 01 (norte) a 41 (sul) e letra da chapa de A (oeste) para leste, ex.: 20F. A chapa fica roxa se estiver cortada para substituição e ainda sem medida (substituição não feita), vermelha se tiver substituição e amarela se só tiver sobreposição; o número no canto é a quantidade de pedaços. Clique numa chapa para ver, incluir ou mudar os pedaços dela.</div>
+  <div class="hint">Vista de cima, norte para cima. Numeração do desenho do lençol: fileira 01 (norte) a 41 (sul) e letra da chapa de A (oeste) para leste, ex.: 20F. A chapa fica roxa se estiver cortada ou marcada para substituição e ainda sem medida (substituição não feita), vermelha se tiver substituição e amarela se só tiver sobreposição; o número no canto é a quantidade de pedaços. Clique numa chapa para ver, incluir ou mudar os pedaços dela.</div>
 </div>
 <div class="cards" id="cards" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"></div>
 <div class="cols">
@@ -146,7 +146,7 @@ input[type=text]{font:500 14px var(--f-b);color:var(--ink);background:var(--pane
 (function(){
 'use strict';
 var C={sob:'#F2C12E',sub:'#C0392B',cut:'#8E44AD',sem:'#EEF0F1',nl:'#DDE0E3',edge:'#A9AFB5',ink:'#1B2430',muted:'#5B6672',bvC:'#C62828'};
-var NOME={sob:'Sobreposição',sub:'Substituição',cut:'Cortada, a substituir','':'sem tipo'},ETP={'':'—',C:'Cortada',P:'Ponteada',S:'Soldada'};
+var NOME={sob:'Sobreposição',sub:'Substituição',cut:'Cortada/marcada a substituir','':'sem tipo'},ETP={'':'—',C:'Cortada',P:'Ponteada',S:'Soldada'};
 var LET='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 var $=function(id){return document.getElementById(id);};
 var cv=$('cv'),ctx=cv.getContext('2d'),sc=$('sc'),tip=$('tip');
@@ -162,7 +162,7 @@ function cod(f,L){return String(f).padStart(2,'0')+L;}
 function norm(s){var m=String(s).toUpperCase().replace(/\s|-/g,'').match(/^0*(\d{1,2})([A-Z])$/);return m?String(+m[1]).padStart(2,'0')+m[2]:null;}
 function clone(a){return a.map(function(p){return p.slice();});}
 function area(p){return (+p[3]||0)*(+p[4]||0);}
-function aFazer(p){return p[5]==='sub'&&p[6]==='C'&&!area(p);}
+function aFazer(p){return p[5]==='sub'&&!area(p)&&p[6]!=='P'&&p[6]!=='S';}
 function parse(t){
   var g=function(re){var x=t.match(re);return x?x[1]:null;};
   var i=t.indexOf('const ROOF_P=');if(i<0)throw new Error('semteto');
@@ -212,7 +212,7 @@ function tot(){var o={sob:{n:0,m:0,ch:{}},sub:{n:0,m:0,ch:{}},cut:{n:0,m:0,ch:{}
   var M=porChapa();return{o:o,e:e,pend:pend,nch:Object.keys(M).filter(function(k){return IX[k];}).length};}
 function summary(){var T=tot(),o=T.o;
   var card=function(t){return'<div class="card"><div class="t"><span class="sw" style="background:'+C[t]+'"></span>'+NOME[t]+'</div><div class="v">'+fmt(o[t].m,1)+' m²</div><div class="s">'+o[t].n+' pedaços em '+Object.keys(o[t].ch).length+' chapas</div></div>';};
-  $('cards').innerHTML=card('sob')+card('sub')+'<div class="card"><div class="t"><span class="sw" style="background:'+C.cut+'"></span>Cortadas, a substituir</div><div class="v">'+Object.keys(o.cut.ch).length+' chapas</div><div class="s">'+o.cut.n+' pedaços cortados, substituição ainda não feita</div></div>'+
+  $('cards').innerHTML=card('sob')+card('sub')+'<div class="card"><div class="t"><span class="sw" style="background:'+C.cut+'"></span>Cortadas/marcadas a substituir</div><div class="v">'+Object.keys(o.cut.ch).length+' chapas</div><div class="s">'+o.cut.n+' pedaços cortados ou marcados, substituição ainda não feita</div></div>'+
     '<div class="card g"><div class="t">Chapas com reparo</div><div class="v" style="font-size:52px">'+T.nch+'</div><div class="s">de '+CH.length+' chapas · '+PC.length+' pedaços'+(NL.length?' · fileiras '+faixa(NL)+' não levantadas':'')+(T.pend?' · <span style="color:#F0B860">'+T.pend+' com pendência</span>':'')+'</div></div>';
   $('nAll').textContent='· '+PC.length;
   var ord=PC.map(function(p,i){return i;}).sort(function(a,b){var A=PC[a],B=PC[b];return A[0]-B[0]||A[1].localeCompare(B[1])||A[2]-B[2];});
@@ -254,7 +254,7 @@ function png(){var WW=2600,RA=R+3.5,s=1180/RA,top=96,plan=2*RA*s,HH=top+plan+300
   var X=40+3*(w3+24);x.fillStyle=C.ink;x.fillRect(X,fy,w3,150);x.fillStyle='#C9CED4';x.font='600 32px IBM Plex Sans, Arial';x.fillText('Chapas com reparo',X+28,fy+48);
   x.fillStyle='#9AA5B0';x.font='400 24px IBM Plex Sans, Arial';x.fillText('de '+CH.length+' chapas · '+PC.length+' pedaços',X+28,fy+86);if(NL.length)x.fillText('fileiras '+faixa(NL)+' não levantadas',X+28,fy+120);
   x.fillStyle='#fff';x.textAlign='right';x.font='700 84px Barlow Condensed, Arial Narrow, Arial';x.fillText(T.nch,X+w3-24,fy+110);x.textAlign='left';
-  var ly=fy+205,lx=40,hp=hatch(x);[[C.sob,'Só sobreposição'],[C.sub,'Com substituição'],[C.cut,'Cortada, a substituir'],[C.sem,'Sem reparo'],[hp,'Fileira não levantada']].forEach(function(e){x.fillStyle=e[0];x.fillRect(lx,ly,46,30);x.strokeStyle='#555';x.lineWidth=1.5;x.strokeRect(lx,ly,46,30);x.fillStyle=C.ink;x.font='500 24px IBM Plex Sans, Arial';x.fillText(e[1],lx+58,ly+16);lx+=58+x.measureText(e[1]).width+34;});
+  var ly=fy+205,lx=40,hp=hatch(x);[[C.sob,'Só sobreposição'],[C.sub,'Com substituição'],[C.cut,'Cortada/marcada a substituir'],[C.sem,'Sem reparo'],[hp,'Fileira não levantada']].forEach(function(e){x.fillStyle=e[0];x.fillRect(lx,ly,46,30);x.strokeStyle='#555';x.lineWidth=1.5;x.strokeRect(lx,ly,46,30);x.fillStyle=C.ink;x.font='500 24px IBM Plex Sans, Arial';x.fillText(e[1],lx+58,ly+16);lx+=58+x.measureText(e[1]).width+34;});
   x.fillStyle=C.ink;x.beginPath();x.arc(lx+14,ly+15,14,0,7);x.fill();x.fillStyle='#fff';x.font='700 18px IBM Plex Sans, Arial';x.textAlign='center';x.fillText('3',lx+14,ly+16);x.textAlign='left';x.fillStyle=C.ink;x.font='500 24px IBM Plex Sans, Arial';x.fillText('nº de pedaços',lx+36,ly+16);lx+=36+x.measureText('nº de pedaços').width+34;
   x.fillStyle='#fff';x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.arc(lx+14,ly+15,12,0,7);x.fill();x.stroke();x.fillStyle=C.ink;x.fillText('BV do teto',lx+36,ly+16);
   return c;}
