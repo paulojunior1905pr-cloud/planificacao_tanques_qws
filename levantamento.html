@@ -107,7 +107,7 @@ textarea{width:100%;min-height:70px;resize:vertical;box-sizing:border-box}
   </div>
   <div class="grp"><span class="lb">Modo</span>
     <button id="mPin" aria-pressed="true" title="Clique pinta a chapa inteira; arrastar pinta só a área do retângulo">Concluída</button>
-    <button id="mAnd" aria-pressed="false" title="Clique marca a chapa com a etapa em andamento, no % indicado">Em andamento</button>
+    <button id="mAnd" aria-pressed="false" title="Clique lança só o % indicado da área da chapa (conta no avanço pela área)">Parcial (%)</button>
     <label class="chk" for="pct"><input type="number" id="pct" min="1" max="99" value="50">%</label>
   </div>
   <div class="grp">
@@ -115,7 +115,7 @@ textarea{width:100%;min-height:70px;resize:vertical;box-sizing:border-box}
   </div>
   <div class="grp"><span class="lb">Ver</span>
     <button id="vReal" aria-pressed="true" title="Mostra exatamente as áreas marcadas">Área marcada</button>
-    <button id="vPlan" aria-pressed="false" title="Mostra como a planificação oficial: em andamento com riscos cruzados">Como na planificação</button>
+    <button id="vPlan" aria-pressed="false" title="Mostra como a planificação oficial: cada chapa na cor cheia da etapa mais avançada iniciada">Como na planificação</button>
     <label class="chk" for="nums"><input type="checkbox" id="nums" checked>Nº das chapas</label>
   </div>
   <div class="grp"><span class="lb">Zoom</span>
@@ -232,14 +232,10 @@ var pats = {};
 function hatch(){ if (pats.h) return pats.h; var p=document.createElement('canvas'); p.width=p.height=12; var q=p.getContext('2d'); q.fillStyle=C.ni; q.fillRect(0,0,12,12); q.strokeStyle=C.niH; q.lineWidth=1.2; [-12,0,12].forEach(function(k){ q.beginPath(); q.moveTo(k,12); q.lineTo(k+12,0); q.stroke(); }); return pats.h=ctx.createPattern(p,'repeat'); }
 function cross(b,s){ var k=b+s; if (pats[k]) return pats[k]; var p=document.createElement('canvas'); p.width=p.height=14; var q=p.getContext('2d'); q.fillStyle=b; q.fillRect(0,0,14,14); q.strokeStyle=s; q.lineWidth=2.6; [-14,0,14].forEach(function(k){ q.beginPath(); q.moveTo(k,14); q.lineTo(k+14,0); q.stroke(); q.beginPath(); q.moveTo(k,0); q.lineTo(k+14,14); q.stroke(); }); return pats[k]=ctx.createPattern(p,'repeat'); }
 function lvlColor(L,a){ return L===1?C.hidro:L===2?C.fundo:(a===1?C.acab1:C.acab); }
-function planCor(c){ // regra do projeto: última etapa concluída + riscos na cor da etapa em andamento
-  var E=[C.hidro,C.fundo,c.a===1?C.acab1:C.acab], p=c.p, best=-1, part=-1, i;
-  for (i=0;i<3;i++) if (p[i]>=0.9995) best=i;
-  for (i=best+1;i<3;i++) if (p[i]>0.0005){ part=i; break; }
-  if (best<0 && part<0) return null;
-  var b = best>=0?E[best]:C.ni; if (part<0) return b;
-  var s=E[part]; if (s===C.acab && b!==C.acab1) s='#BFC4C8'; if (s===b) s=C.niE;
-  return cross(b,s);
+function planCor(c){ // regra do projeto (02/12/2026): cor cheia da etapa mais avançada iniciada; sem 'em andamento'
+  var E=[C.hidro,C.fundo,c.a===1?C.acab1:C.acab], top=-1, i;
+  for (i=0;i<3;i++) if (c.p[i]>0.0005) top=i;
+  return top<0?null:E[top];
 }
 function lum(h){ h=h.replace('#',''); var r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16); return (0.299*r+0.587*g+0.114*b)/255; }
 

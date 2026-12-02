@@ -51,7 +51,7 @@ só o lençol, sem o flutuador/pontão e sem o costado (25/11/2026); BVs do teto
 
 ## Levantamento manual (`levantamento.html`)
 Nos modelos de pintura do costado, o botão "✎ Levantamento do costado" abre `levantamento.html#TQ-xxxxx`. Nela o avanço é marcado
-direto na planificação 360°: clique pinta a chapa inteira, arrastar pinta só a área do retângulo, e o modo "Em andamento"
+direto na planificação 360°: clique pinta a chapa inteira, arrastar pinta só a área do retângulo, e o modo "Parcial (%)" (antes "Em andamento"; desde 02/12/2026 não há mais estado em andamento: a chapa fica na cor cheia da etapa mais avançada iniciada)
 marca a chapa com o % digitado. O avanço por etapa e o global (média das 3 etapas) recalculam na hora, e a lista mostra as
 chapas alteradas. A base é o último levantamento do próprio modelo (a página lê `DATA`, `FAIXAS`, `NUM`, a escada e a data
 direto de `tanques/TQ-xxxxx.html`, então não precisa regravar nada quando o modelo muda). O resultado sai por
