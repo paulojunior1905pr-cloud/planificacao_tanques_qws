@@ -115,6 +115,7 @@ input[type=text]{font:500 14px var(--f-b);color:var(--ink);background:var(--pane
     <label class="lay" for="lTr"><input type="checkbox" id="lTr" checked><span class="ln"></span>Trincas</label>
     <label class="lay" for="nums"><input type="checkbox" id="nums" checked>Nº da chapa</label>
   </div>
+  <div class="grp"><button id="fotoTop" class="primary" title="Baixar a planificação em imagem (PNG)">⤓ Planificação em foto</button></div>
   <div class="grp"><span class="lb">Zoom</span>
     <button id="z1" data-z="1" aria-pressed="true">1×</button><button id="z2" data-z="2" aria-pressed="false">2×</button><button id="z3" data-z="3" aria-pressed="false">3×</button>
   </div>
@@ -266,6 +267,7 @@ function sym(x,t,X,Y,w,h){if(t==='sob'){x.fillStyle=C.sobF;x.fillRect(X,Y,w,h);x
   else if(t==='sub'){x.fillStyle=C.subF;x.fillRect(X,Y,w,h);x.strokeStyle=C.subS;x.lineWidth=3;x.strokeRect(X,Y,w,h);}
   else if(t==='fu'){x.fillStyle=C.fu;x.beginPath();x.arc(X+w/2,Y+h/2,w/3,0,7);x.fill();}
   else{x.strokeStyle=C.tr;x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(X+4,Y+h/2);x.lineTo(X+w-4,Y+h/2);x.stroke();x.lineCap='butt';}}
+$('fotoTop').onclick=function(){$('dPng').click();};
 $('dPng').onclick=function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){png().toBlob(function(b){save(nome('png'),b);},'image/png');});};
 $('dJson').onclick=function(){save(nome('json'),JSON.stringify(result(),null,1),'application/json');};
 $('dCsv').onclick=function(){var L=['CHAPA;FILEIRA;ITEM;TIPO;COMPRIMENTO (m);LARGURA (m);ÁREA (m²);QTD;OBSERVAÇÃO'];
