@@ -290,6 +290,7 @@ $('ttl').textContent=st.tq+' · reparos do lençol · planejamento';$('ver3d').h
 msg('Carregando '+st.tq+'…',true);
 fetch('tanques/'+st.tq+'.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){
   D=parse(t);build();$('base').textContent=D.rd?'último levantamento, '+D.rd:'sem levantamento de reparos';size();summary();msg('',true);
+  window.reparosPNG=function(){if(D.rd){var q=D.rd.split('/');$('dt').value=q[2]+'-'+q[1]+'-'+q[0];}return{c:png(),n:nome('png')};};
 }).catch(function(e){msg(e.message==='semteto'?st.tq+' não tem teto flutuante no 3D.':'Não foi possível carregar '+st.tq+'. Abra pelo site (GitHub Pages).',false);});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(D)draw();});
 })();
