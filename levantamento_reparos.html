@@ -105,6 +105,7 @@ input[type=text]{font:500 14px var(--f-b);color:var(--ink);background:var(--pane
 <div class="bar" role="toolbar" aria-label="Ferramentas">
   <div class="grp"><span class="lb">Chapa</span><input type="text" id="cod" placeholder="20F" maxlength="4" aria-label="Número da chapa (ex.: 20F)"><button id="codOk">Abrir</button></div>
   <div class="grp"><span class="lb">Ver</span><label class="chk" for="nums"><input type="checkbox" id="nums" checked>Nº da chapa</label><label class="chk" for="qtd"><input type="checkbox" id="qtd" checked>Nº de pedaços</label></div>
+  <div class="grp"><button id="fotoTop" class="primary" title="Baixar a planificação em imagem (PNG)">⤓ Planificação em foto</button></div>
   <div class="grp"><span class="lb">Zoom</span>
     <button id="z1" data-z="1" aria-pressed="true">1×</button><button id="z2" data-z="2" aria-pressed="false">2×</button><button id="z3" data-z="3" aria-pressed="false">3×</button>
   </div>
@@ -257,6 +258,7 @@ function png(){var WW=2600,RA=R+3.5,s=1180/RA,top=96,plan=2*RA*s,HH=top+plan+300
   x.fillStyle=C.ink;x.beginPath();x.arc(lx+14,ly+15,14,0,7);x.fill();x.fillStyle='#fff';x.font='700 18px IBM Plex Sans, Arial';x.textAlign='center';x.fillText('3',lx+14,ly+16);x.textAlign='left';x.fillStyle=C.ink;x.font='500 24px IBM Plex Sans, Arial';x.fillText('nº de pedaços',lx+36,ly+16);lx+=36+x.measureText('nº de pedaços').width+34;
   x.fillStyle='#fff';x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.arc(lx+14,ly+15,12,0,7);x.fill();x.stroke();x.fillStyle=C.ink;x.fillText('BV do teto',lx+36,ly+16);
   return c;}
+$('fotoTop').onclick=function(){$('dPng').click();};
 $('dPng').onclick=function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){png().toBlob(function(b){save(nome('png'),b);},'image/png');});};
 $('dJson').onclick=function(){save(nome('json'),JSON.stringify(result(),null,1),'application/json');};
 $('dCsv').onclick=function(){var L=['ITEM;FILEIRA;REPARO LETRA;COMPRIMENTO;LARGURA;CORTADA?;PONTEADA?;SOLDADA?;SOBREPOSIÇÃO?;SUBSTITUIÇÃO?;OBSERVAÇÃO;TOTAL (m²)'];
