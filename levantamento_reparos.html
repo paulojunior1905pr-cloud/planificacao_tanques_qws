@@ -94,7 +94,7 @@ input[type=text]{font:500 14px var(--f-b);color:var(--ink);background:var(--pane
 <header>
   <div>
     <div class="top"><a href="./">&larr; Tanques</a><a id="ver3d" href="tanques/TQ-61007.html">Ver o 3D</a><a id="lteto" href="levantamento_teto.html#TQ-61007">Pintura do teto</a><button id="tema-toggle" type="button">Tema</button></div>
-    <div class="eyebrow">Teto flutuante · lençol · reparos de chapa por pedaço · levantamento manual</div>
+    <div class="eyebrow">Teto flutuante · lençol · reparos de chapa por pedaço · planejamento</div>
     <h1 id="ttl">Reparos do lençol</h1>
   </div>
   <div class="meta">
@@ -283,7 +283,7 @@ cv.addEventListener('pointerleave',function(){tip.hidden=true;});
 cv.addEventListener('click',function(e){if(!D)return;var p=pos(e),c=find(MX(p[0]),MY(p[1]));if(c)sel(c.id);});
 var rz=null;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(D)size();},120);});
 var h=location.hash.slice(1).replace(/[^A-Z0-9-]/gi,'');if(h)st.tq=h;
-$('ttl').textContent=st.tq+' · reparos do lençol';$('ver3d').href='tanques/'+st.tq+'.html';$('lteto').href='levantamento_teto.html#'+st.tq;$('dt').value=today();
+$('ttl').textContent=st.tq+' · reparos do lençol · planejamento';$('ver3d').href='tanques/'+st.tq+'.html';$('lteto').href='levantamento_teto.html#'+st.tq;$('dt').value=today();
 msg('Carregando '+st.tq+'…',true);
 fetch('tanques/'+st.tq+'.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){
   D=parse(t);build();$('base').textContent=D.rd?'último levantamento, '+D.rd:'sem levantamento de reparos';size();summary();msg('',true);
