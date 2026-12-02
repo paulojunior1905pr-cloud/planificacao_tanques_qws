@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("tema-tanques");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>Reparos CQ · Tanques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: barra de ferramentas da etapa no topo, folha da planificação 360° (sempre clara, como a planilha) e o resumo do avanço logo abaixo. */
+:root{
+  --bg:#EEF0F1; --panel:#FFFFFF; --ink:#1B2430; --muted:#5B6672; --line:#D3D8DC; --accent:#B8860B; --accent-ink:#1B2430;
+  --sel:#1B2430; --ok:#2E7D32; --warn:#B26A00; --chip:#F4F5F6;
+  --f-d:'Barlow Condensed','Arial Narrow',Arial,sans-serif; --f-b:'IBM Plex Sans',Arial,sans-serif; --f-m:'IBM Plex Mono','Courier New',monospace;
+  --hidro:#7F878E; --fundo:#7A3E22; --acab1:#1C1C1C; --acab:#FFFFFF; --ni:#E4E6E8;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#151A20;--panel:#1E252D;--ink:#E7EBEF;--muted:#9AA5B0;--line:#33404C;--accent:#E0A800;--accent-ink:#151A20;--sel:#E7EBEF;--ok:#6CC070;--warn:#E0A040;--chip:#26303A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151A20;--panel:#1E252D;--ink:#E7EBEF;--muted:#9AA5B0;--line:#33404C;--accent:#E0A800;--accent-ink:#151A20;--sel:#E7EBEF;--ok:#6CC070;--warn:#E0A040;--chip:#26303A;color-scheme:dark}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-b);font-size:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.top a,.top button{display:inline-block;padding:4px 10px;border:1px solid currentColor;border-radius:6px;font:600 13px system-ui,sans-serif;color:inherit;background:transparent;text-decoration:none;opacity:.8;cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.eyebrow{font:600 12px var(--f-b);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 34px/1 var(--f-d);margin:4px 0 0;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.f{display:flex;flex-direction:column;gap:3px;font:600 11px var(--f-b);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+select,input[type=date],input[type=number],textarea{font:500 14px var(--f-b);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input[type=number]{width:70px}
+.bar{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp>.lb{font:600 11px var(--f-b);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+button{font:600 13px var(--f-b);color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+button:hover{border-color:var(--muted)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button[aria-pressed=true]{background:var(--sel);color:var(--bg);border-color:var(--sel)}
+button:disabled{opacity:.45;cursor:default}
+.sw{width:16px;height:16px;border:1px solid #555;border-radius:2px;flex:none}
+.sw.h{background:var(--hidro)}.sw.f{background:var(--fundo)}
+.sw.a{background:linear-gradient(135deg,#fff 50%,#1C1C1C 50%)}
+.sw.n{background:repeating-linear-gradient(45deg,#E4E6E8 0 4px,#A9AFB5 4px 5.5px)}
+.chk{display:inline-flex;gap:6px;align-items:center;font:500 13px var(--f-b)}
+.sheet{background:#FFFFFF;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.scroll{overflow-x:auto;position:relative}
+canvas{display:block;margin:0 auto;touch-action:none;cursor:crosshair}
+.tip{position:absolute;pointer-events:none;background:#1B2430;color:#fff;font:500 12px/1.45 var(--f-b);padding:6px 9px;border-radius:6px;white-space:nowrap;z-index:3;font-variant-numeric:tabular-nums}
+.tip b{font:700 14px var(--f-d)}
+.hint{font:400 12.5px var(--f-b);color:var(--muted);padding:8px 12px;border-top:1px solid #E1E4E7;background:#FAFBFB;color:#5B6672}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.1fr);gap:10px}
+@media (max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card .t{display:flex;align-items:center;gap:8px;font:700 22px var(--f-d)}
+.card .v{font:700 40px/1 var(--f-d);font-variant-numeric:tabular-nums}
+.card .s{font:400 12.5px var(--f-b);color:var(--muted);font-variant-numeric:tabular-nums}
+.meter{height:10px;background:var(--chip);border:1px solid var(--line);border-radius:3px;overflow:hidden;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;display:block}
+.meter i.base{background:repeating-linear-gradient(45deg,var(--muted) 0 2px,transparent 2px 5px);opacity:.5}
+.card.g{background:#1B2430;color:#fff;border-color:#1B2430}
+.card.g .s{color:#9AA5B0}
+.delta{font:600 13px var(--f-m)}
+.delta.up{color:var(--ok)}.delta.dn{color:var(--warn)}
+.card.g .delta.up{color:#8FD694}.card.g .delta.dn{color:#F0B860}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.box h2{font:700 20px var(--f-d);margin:0}
+.tbl{overflow-x:auto;max-height:320px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13px}
+th{font:600 11px var(--f-b);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);position:sticky;top:0;background:var(--panel)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td .was{color:var(--muted)}
+.empty{color:var(--muted);font-size:13px}
+textarea{width:100%;min-height:70px;resize:vertical;box-sizing:border-box}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.msg{font:500 13px var(--f-b);min-height:1.2em}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--warn)}
+.semm2 #altH th:nth-child(3),.semm2 #alt td:nth-child(3){display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+input[type=text]{font:500 14px var(--f-b);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:90px;text-transform:uppercase}
+.rm{border:0;background:transparent;color:var(--muted);cursor:pointer;font:600 15px var(--f-b);padding:0 6px}
+.ed input[type=number]{width:72px;padding:4px 6px}.ed select{padding:4px 6px}.ed input.ob{width:100%;min-width:120px;text-transform:none;padding:4px 6px}
+.ed td,.ed th{white-space:nowrap}.warn{color:var(--warn)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--f-b);padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.lay{display:inline-flex;gap:6px;align-items:center;font:500 13px var(--f-b)}
+.dot{width:12px;height:12px;border-radius:50%;background:#E53935;flex:none}
+.ln{width:18px;height:4px;background:#B71C1C;flex:none;border-radius:2px}
+.sw.sb{background:rgba(216,27,96,.28);border-color:#AD1457}.sw.su{background:rgba(0,172,193,.45);border-color:#00838F}
+.src{font:500 12.5px var(--f-b);color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="top"><a href="./">&larr; Tanques</a><a id="ver3d" href="tanques/TQ-61007.html">Ver o 3D</a><a id="lplan" href="levantamento_reparos.html#TQ-61007">Reparos · planejamento</a><button id="tema-toggle" type="button">Tema</button></div>
+    <div class="eyebrow">Teto flutuante · lençol · reparos · CQ-Qualidade</div>
+    <h1 id="ttl">Reparos do lençol · CQ</h1>
+  </div>
+  <div class="meta">
+    <div style="display:flex;flex-direction:column;gap:3px"><span class="eyebrow" style="font-size:11px">Base</span><span id="base" style="font:500 13px var(--f-b)"></span></div>
+  </div>
+</header>
+<div class="bar" role="toolbar" aria-label="Ferramentas">
+  <div class="grp"><span class="lb">Chapa</span><input type="text" id="cod" placeholder="20F" maxlength="4" aria-label="Número da chapa (ex.: 20F)"><button id="codOk">Abrir</button></div>
+  <div class="grp"><span class="lb">Camadas</span>
+    <label class="lay" for="lSob"><input type="checkbox" id="lSob" checked><span class="sw sb"></span>Sobreposição</label>
+    <label class="lay" for="lSub"><input type="checkbox" id="lSub" checked><span class="sw su"></span>Substituição</label>
+    <label class="lay" for="lFu"><input type="checkbox" id="lFu" checked><span class="dot"></span>Furos</label>
+    <label class="lay" for="lTr"><input type="checkbox" id="lTr" checked><span class="ln"></span>Trincas</label>
+    <label class="lay" for="nums"><input type="checkbox" id="nums" checked>Nº da chapa</label>
+  </div>
+  <div class="grp"><span class="lb">Zoom</span>
+    <button id="z1" data-z="1" aria-pressed="true">1×</button><button id="z2" data-z="2" aria-pressed="false">2×</button><button id="z3" data-z="3" aria-pressed="false">3×</button>
+  </div>
+</div>
+<div class="sheet">
+  <div class="scroll" id="sc"><canvas id="cv"></canvas><div class="tip" id="tip" hidden></div></div>
+  <div class="hint">Vista de cima, norte para cima, na mesma numeração do lençol (fileira 01 a 41, letra de oeste para leste). Cada remendo, furo e trinca está na posição em que a Qualidade marcou no desenho. Clique numa chapa para ver o que tem nela.</div>
+</div>
+<div class="cards" id="cards" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"></div>
+<div class="cols">
+  <div class="box" id="edBox">
+    <h2 id="edT">Chapa</h2>
+    <div id="edV" style="font-size:13px;color:var(--muted)">Clique numa chapa do mapa (ou digite o número) para ver os reparos dela.</div>
+    <div class="tbl" id="edTbl" hidden><table><thead><tr><th>Item</th><th>Tipo</th><th>Compr. (m)</th><th>Larg. (m)</th><th>m²</th><th>Obs.</th></tr></thead><tbody id="edB"></tbody></table></div>
+  </div>
+  <div class="box">
+    <h2>Baixar</h2>
+    <div class="acts">
+      <button id="dPng">⤓ PNG</button>
+      <button id="dJson">⤓ JSON</button>
+      <button id="dCsv">⤓ CSV (por item)</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+    <div class="src" id="src"></div>
+  </div>
+</div>
+<div class="box" style="margin-top:10px">
+  <h2>Por chapa <span id="nAll" style="font:500 14px var(--f-b);color:var(--muted)"></span></h2>
+  <div class="tbl" style="max-height:420px"><table><thead><tr><th>Chapa</th><th>Fileira</th><th>Sobrep. (nº)</th><th>Sobrep. m²</th><th>Substit. m²</th><th>% substit.</th><th>Furos</th><th>Trincas m</th></tr></thead><tbody id="all"></tbody></table></div>
+</div>
+</div>
+<script>
+(function(){
+'use strict';
+var C={sobF:'rgba(216,27,96,0.30)',sobS:'#AD1457',subF:'rgba(0,172,193,0.42)',subS:'#00838F',fu:'#E53935',tr:'#B71C1C',sem:'#F4F5F6',tem:'#FFF8E6',edge:'#A9AFB5',ink:'#1B2430',muted:'#5B6672',bvC:'#C62828'};
+var LET='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+var $=function(id){return document.getElementById(id);};
+var cv=$('cv'),ctx=cv.getContext('2d'),sc=$('sc'),tip=$('tip');
+var st={tq:'TQ-61007',zoom:1,nums:true,sob:true,sub:true,fu:true,tr:true,sel:null};
+var D=null,Q=null,CH=[],IX={},A={},S=1,CX=0,CY=0,W=0,H=0,R=37;
+function fmt(x,d){return x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function msg(t,ok){var m=$('msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');}
+function inPoly(x,y,P){var c=false;for(var i=0,j=P.length-1;i<P.length;j=i++){var a=P[i],b=P[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c;}
+function cod(f,L){return String(f).padStart(2,'0')+L;}
+function norm(s){var m=String(s).toUpperCase().replace(/\s|-/g,'').match(/^0*(\d{1,2})([A-Z])$/);return m?String(+m[1]).padStart(2,'0')+m[2]:null;}
+function pairs(a){var o=[];for(var i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o;}
+function parse(t){
+  var g=function(re){var x=t.match(re);return x?x[1]:null;};
+  var i=t.indexOf('const ROOF_P=');if(i<0)throw new Error('semteto');
+  var P=JSON.parse(t.slice(i+13,t.indexOf(', ROOF_L=',i)));
+  var num=g(/const NUM=(\[[\s\S]*?\]);/)||'',bvt=g(/const BVT=(\[[\s\S]*?\]);/),pts=[],re=/\[([\d.]+),'(BV[^']*)'/g,k;
+  while((k=re.exec(num)))pts.push([+k[1],k[2]]);
+  var q=g(/const ROOF_CQ=(\{[^\n]*\});/);if(!q)throw new Error('semcq');
+  return {P:P,rp0:+(g(/RP0=([\d.]+)/)||36.937),pts:pts,bvt:bvt?JSON.parse(bvt.replace(/'/g,'"')):[],Q:JSON.parse(q)};
+}
+function build(){
+  R=D.rp0;Q=D.Q;IX={};CH=D.P.map(function(p,i){var poly=p[3],x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,mx=0,my=0;
+    poly.forEach(function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);});
+    var n=poly.length-1;for(var j=0;j<n;j++){mx+=poly[j][0];my+=poly[j][1];}
+    var c={i:i,f:p[0],n:p[1],id:cod(p[0],LET[p[1]-1]),ar:p[2],poly:poly,bb:[x0,x1,y0,y1],cx:mx/n,cy:my/n};IX[c.id]=c;return c;});
+  A={};var get=function(k){return A[k]=A[k]||{sob:[],sobm:0,sub:0,subf:0,fu:0,tr:0,trn:0};};
+  Q.sob.forEach(function(s,i){s.poly=pairs(s[4]);var y=0,x=0;s.poly.forEach(function(p){x+=p[0];y+=p[1];});s.cx=x/s.poly.length;s.cy=y/s.poly.length;});
+  var ord=Q.sob.map(function(s,i){return i;}).sort(function(a,b){var A_=Q.sob[a],B=Q.sob[b];return (B.cy-A_.cy)||(A_.cx-B.cx);});
+  ord.forEach(function(i){var s=Q.sob[i],a=get(s[0][0]);a.sob.push(i);s.n=a.sob.length;a.sobm+=s[3];});
+  Q.sub.forEach(function(s){var a=get(s[0]);a.sub=s[1];a.subf=s[2];});
+  Q.fu.forEach(function(f){get(f[2]).fu++;});
+  Q.tr.forEach(function(t){t[5].forEach(function(k){var a=get(k);a.trn++;});var k=t[5][0]||'';if(k)get(k).tr+=t[4];});
+  Q.regP=Q.reg.map(pairs);
+}
+function PX(x){return CX+x*S;} function PY(y){return CY-y*S;}
+function MX(px){return (px-CX)/S;} function MY(py){return (CY-py)/S;}
+function find(mx,my){for(var i=0;i<CH.length;i++){var c=CH[i],b=c.bb;if(mx<b[0]||mx>b[1]||my<b[2]||my>b[3])continue;if(inPoly(mx,my,c.poly))return c;}return null;}
+function size(){var cw=sc.clientWidth||900;W=Math.round(Math.max(Math.min(cw,1000),560)*st.zoom);H=W;S=(W/2-46)/(R+1.5);CX=W/2;CY=H/2;
+  var dpr=window.devicePixelRatio||1;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+function path(x,P,px,py){x.beginPath();P.forEach(function(q,i){if(i)x.lineTo(px(q[0]),py(q[1]));else x.moveTo(px(q[0]),py(q[1]));});x.closePath();}
+function planta(x,cx,cy,s,fs,lw,selId,L){
+  var px=function(v){return cx+v*s;},py=function(v){return cy-v*s;};
+  CH.forEach(function(c){path(x,c.poly,px,py);x.fillStyle=A[c.id]?C.tem:C.sem;x.fill();x.strokeStyle=C.edge;x.lineWidth=lw;x.stroke();});
+  if(L.sub)Q.regP.forEach(function(P){path(x,P,px,py);x.fillStyle=C.subF;x.fill();x.strokeStyle=C.subS;x.lineWidth=lw*1.4;x.stroke();});
+  if(L.sob)Q.sob.forEach(function(sb){path(x,sb.poly,px,py);x.fillStyle=sb[5]?'rgba(216,27,96,0.6)':C.sobF;x.fill();x.strokeStyle=C.sobS;x.lineWidth=lw*1.3;x.stroke();});
+  if(L.tr){x.strokeStyle=C.tr;x.lineCap='round';x.lineWidth=Math.max(lw*2.5,0.22*s);Q.tr.forEach(function(t){x.beginPath();x.moveTo(px(t[0]),py(t[1]));x.lineTo(px(t[2]),py(t[3]));x.stroke();});x.lineCap='butt';}
+  if(L.fu){x.fillStyle=C.fu;var r=Math.max(2.2,0.3*s);Q.fu.forEach(function(f){x.beginPath();x.arc(px(f[0]),py(f[1]),r,0,7);x.fill();});}
+  if(selId&&IX[selId]){path(x,IX[selId].poly,px,py);x.strokeStyle='#1B2430';x.lineWidth=lw*3.2;x.stroke();}
+  x.strokeStyle='#8A9096';x.lineWidth=lw*2;x.beginPath();x.arc(cx,cy,R*s,0,7);x.stroke();
+  if(fs&&L.nums){x.textAlign='center';x.textBaseline='middle';
+    CH.forEach(function(c){var w=(c.bb[1]-c.bb[0])*s;if(w<fs*1.9)return;x.font=(A[c.id]?'700 ':'500 ')+fs+'px IBM Plex Mono, monospace';
+      x.lineWidth=fs*0.28;x.strokeStyle='rgba(255,255,255,0.85)';x.strokeText(c.id,px(c.cx),py(c.cy));x.fillStyle='rgba(27,36,48,'+(A[c.id]?0.95:0.5)+')';x.fillText(c.id,px(c.cx),py(c.cy));});}
+  D.bvt.forEach(function(b){var t=b[0]*Math.PI/180;x.fillStyle='#FFFFFF';x.strokeStyle=C.ink;x.lineWidth=lw*1.6;x.beginPath();x.arc(px(b[1]*Math.sin(t)),py(b[1]*Math.cos(t)),Math.max(3.5,0.42*s),0,7);x.fill();x.stroke();});
+}
+function layers(){return{sob:st.sob,sub:st.sub,fu:st.fu,tr:st.tr,nums:st.nums};}
+function draw(){ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,W,H);ctx.lineJoin='round';
+  planta(ctx,CX,CY,S,Math.max(7,Math.min(12,S*0.62)),1,st.sel,layers());
+  ctx.fillStyle=C.muted;ctx.font='600 12px IBM Plex Mono, monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(var a=0;a<360;a+=30){var t=a*Math.PI/180;ctx.fillText(a+'°',PX((R+1.6)*Math.sin(t)),PY((R+1.6)*Math.cos(t)));}
+  D.pts.forEach(function(p){var t=p[0]*Math.PI/180;ctx.fillStyle='#fff';ctx.strokeStyle=C.bvC;ctx.lineWidth=2;ctx.beginPath();ctx.arc(PX((R+0.2)*Math.sin(t)),PY((R+0.2)*Math.cos(t)),4.5,0,7);ctx.fill();ctx.stroke();});
+  ctx.fillStyle=C.ink;ctx.font='700 15px Barlow Condensed, Arial Narrow, sans-serif';ctx.textAlign='left';ctx.fillText('N ↑',10,16);}
+function tot(){var o={sobn:Q.sob.length,sobm:0,sobch:0,subm:0,subch:0,subint:0,fu:Q.fu.length,fuch:0,trn:Q.tr.length,trm:0,trch:0,ch:0};
+  Q.sob.forEach(function(s){o.sobm+=s[3];});Q.sub.forEach(function(s){o.subm+=s[1];if(s[2]>=0.95)o.subint++;});Q.tr.forEach(function(t){o.trm+=t[4];});
+  Object.keys(A).forEach(function(k){var a=A[k];if(!IX[k])return;o.ch++;if(a.sob.length)o.sobch++;if(a.sub)o.subch++;if(a.fu)o.fuch++;if(a.trn)o.trch++;});return o;}
+function summary(){var T=tot();
+  var card=function(sw,t,v,s){return'<div class="card"><div class="t">'+sw+t+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>';};
+  $('cards').innerHTML=card('<span class="sw sb"></span>','Sobreposição',fmt(T.sobm,1)+' m²',T.sobn+' remendos em '+T.sobch+' chapas')+
+    card('<span class="sw su"></span>','Substituição',fmt(T.subm,1)+' m²',T.subch+' chapas · '+T.subint+' inteiras')+
+    card('<span class="dot"></span>','Furos',T.fu,'em '+T.fuch+' chapas')+
+    card('<span class="ln"></span>','Trincas',fmt(T.trm,1)+' m',T.trn+' trechos em '+T.trch+' chapas')+
+    '<div class="card g"><div class="t">Chapas com apontamento</div><div class="v" style="font-size:52px">'+T.ch+'</div><div class="s">de '+CH.length+' chapas do lençol</div></div>';
+  var ks=Object.keys(A).filter(function(k){return IX[k];}).sort(function(a,b){return IX[a].f-IX[b].f||IX[a].n-IX[b].n;});
+  $('nAll').textContent='· '+ks.length+' chapas';
+  $('all').innerHTML=ks.map(function(k){var a=A[k],c=IX[k];return'<tr data-k="'+k+'" style="cursor:pointer"><td><b>'+k+'</b></td><td>'+c.f+'</td><td>'+(a.sob.length||'–')+'</td><td>'+(a.sobm?fmt(a.sobm,2):'–')+'</td><td>'+(a.sub?fmt(a.sub,2):'–')+'</td><td>'+(a.sub?Math.round(a.subf*100)+'%':'–')+'</td><td>'+(a.fu||'–')+'</td><td>'+(a.tr?fmt(a.tr,2):(a.trn?'(cont.)':'–'))+'</td></tr>';}).join('');}
+$('all').addEventListener('click',function(e){var tr=e.target.closest('tr');if(tr&&tr.dataset.k){sel(tr.dataset.k);$('edBox').scrollIntoView({behavior:'smooth',block:'nearest'});}});
+function sel(k){st.sel=k;draw();detail();}
+function detail(){var k=st.sel;if(!k)return;var c=IX[k],a=A[k];
+  $('edT').textContent='Chapa '+k;
+  if(!a){$('edV').textContent='Fileira '+c.f+' · '+fmt(c.ar,2)+' m² · sem apontamento do CQ';$('edTbl').hidden=true;return;}
+  var tr=Q.tr.filter(function(t){return t[5].indexOf(k)>=0;});
+  $('edV').textContent='Fileira '+c.f+' · '+fmt(c.ar,2)+' m² · '+a.sob.length+' remendo(s) · '+(a.sub?fmt(a.sub,2)+' m² de substituição ('+Math.round(a.subf*100)+'% da chapa)':'sem substituição')+' · '+a.fu+' furo(s) · '+tr.length+' trinca(s)';
+  var rows=a.sob.map(function(i){var s=Q.sob[i],o=s[0].slice(1);return'<tr><td><b>S'+s.n+'</b></td><td><span class="sw sb" style="display:inline-block;vertical-align:-3px;margin-right:5px"></span>Sobreposição</td><td>'+fmt(s[1],2)+'</td><td>'+fmt(s[2],2)+'</td><td>'+fmt(s[3],2)+'</td><td>'+(o.length?'pega também '+o.join(', '):'')+'</td></tr>';});
+  if(a.sub)rows.push('<tr><td><b>T</b></td><td><span class="sw su" style="display:inline-block;vertical-align:-3px;margin-right:5px"></span>Substituição</td><td>–</td><td>–</td><td>'+fmt(a.sub,2)+'</td><td>'+(a.subf>=0.95?'chapa inteira':Math.round(a.subf*100)+'% da chapa')+'</td></tr>');
+  if(a.fu)rows.push('<tr><td><b>F</b></td><td><span class="dot" style="display:inline-block;vertical-align:-1px;margin-right:5px"></span>Furos</td><td colspan="3" style="text-align:right">'+a.fu+' furo(s)</td><td></td></tr>');
+  tr.forEach(function(t,j){rows.push('<tr><td><b>R'+(j+1)+'</b></td><td><span class="ln" style="display:inline-block;vertical-align:2px;margin-right:5px"></span>Trinca</td><td>'+fmt(t[4],2)+'</td><td>–</td><td>–</td><td>'+(t[5].length>1?'trecho passa por '+t[5].join(', '):'')+'</td></tr>');});
+  $('edB').innerHTML=rows.join('');$('edTbl').hidden=false;}
+function result(){var T=tot();return{tanque:st.tq,parte:'teto flutuante (lençol) – reparos CQ-Qualidade',base:Q.d,fonte:Q.f,
+  resumo:{chapas_com_apontamento:T.ch,sobreposicao_remendos:T.sobn,sobreposicao_m2:Math.round(T.sobm*100)/100,substituicao_m2:Math.round(T.subm*100)/100,substituicao_chapas:T.subch,furos:T.fu,trincas_trechos:T.trn,trincas_m:Math.round(T.trm*100)/100},
+  nota:'coordenadas em metros, centro do tanque = 0,0, y para o norte (0°), x para leste (90°)',
+  sobreposicao:Q.sob.map(function(s){return{chapa:s[0][0],item:'S'+s.n,outras_chapas:s[0].slice(1),compr:s[1],larg:s[2],m2:s[3],poligono:s.poly};}),
+  substituicao:Q.sub.map(function(s){return{chapa:s[0],m2:s[1],fracao:s[2]};}),
+  furos:Q.fu.map(function(f){return{chapa:f[2],x:f[0],y:f[1]};}),
+  trincas:Q.tr.map(function(t){return{chapas:t[5],m:t[4],de:[t[0],t[1]],ate:[t[2],t[3]]};})};}
+function save(name,data,type){try{var u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:type})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove();},1000);}catch(e){msg('Não foi possível baixar o arquivo.',false);}}
+function nome(ext){return st.tq+'_lencol_reparos_CQ_'+Q.d.replace(/\//g,'-')+'.'+ext;}
+function png(){var WW=2600,RA=R+3.5,s=1180/RA,top=96,plan=2*RA*s,HH=top+plan+300,cx=WW/2,cy=top+RA*s+10,T=tot();
+  var c=document.createElement('canvas');c.width=WW;c.height=HH;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,WW,HH);
+  x.fillStyle=C.ink;x.fillRect(0,0,WW,96);x.fillStyle='#fff';x.font='700 50px Barlow Condensed, Arial Narrow, Arial';x.textBaseline='middle';x.fillText(st.tq+' · Lençol do teto flutuante – reparos CQ-Qualidade',40,50);
+  x.font='500 24px IBM Plex Sans, Arial';x.fillStyle='#C9CED4';x.textAlign='right';x.fillText('Vista de cima · 0° = Norte · base '+Q.d,WW-40,50);x.textAlign='left';
+  planta(x,cx,cy,s,15,1.5,null,{sob:true,sub:true,fu:true,tr:true,nums:true});
+  x.fillStyle=C.muted;x.font='600 26px IBM Plex Mono, monospace';x.textAlign='center';for(var a=0;a<360;a+=30){var t=a*Math.PI/180;x.fillText(a+'°',cx+(R+2.2)*s*Math.sin(t),cy-(R+2.2)*s*Math.cos(t));}
+  x.fillStyle=C.ink;x.font='700 46px Barlow Condensed, Arial Narrow, Arial';x.textAlign='left';x.fillText('N ▲',40,top+50);
+  var fy=top+plan+40,n=5,gap=20,w=(WW-80-gap*(n-1))/n;x.fillStyle='#C0C5CA';x.fillRect(40,fy-14,WW-80,1.5);
+  var K=[['sob','Sobreposição',fmt(T.sobm,1)+' m²',T.sobn+' remendos · '+T.sobch+' chapas'],['sub','Substituição',fmt(T.subm,1)+' m²',T.subch+' chapas · '+T.subint+' inteiras'],['fu','Furos',''+T.fu,'em '+T.fuch+' chapas'],['tr','Trincas',fmt(T.trm,1)+' m',T.trn+' trechos · '+T.trch+' chapas']];
+  K.forEach(function(k,i){var X=40+i*(w+gap);x.fillStyle='#F4F5F3';x.fillRect(X,fy,w,150);x.strokeStyle='#D3D8D4';x.lineWidth=2;x.strokeRect(X+1,fy+1,w-2,148);
+    sym(x,k[0],X+24,fy+30,46,46);x.fillStyle=C.ink;x.font='700 34px Barlow Condensed, Arial Narrow, Arial';x.fillText(k[1],X+84,fy+54);
+    x.textAlign='right';x.font='700 54px Barlow Condensed, Arial Narrow, Arial';x.fillText(k[2],X+w-22,fy+100);x.textAlign='left';x.font='400 22px IBM Plex Sans, Arial';x.fillStyle=C.muted;x.fillText(k[3],X+24,fy+132);});
+  var X=40+4*(w+gap);x.fillStyle=C.ink;x.fillRect(X,fy,w,150);x.fillStyle='#C9CED4';x.font='600 28px IBM Plex Sans, Arial';x.fillText('Chapas com apontamento',X+24,fy+44);
+  x.fillStyle='#9AA5B0';x.font='400 22px IBM Plex Sans, Arial';x.fillText('de '+CH.length+' chapas',X+24,fy+80);
+  x.fillStyle='#fff';x.textAlign='right';x.font='700 80px Barlow Condensed, Arial Narrow, Arial';x.fillText(T.ch,X+w-22,fy+112);x.textAlign='left';
+  x.fillStyle=C.muted;x.font='400 22px IBM Plex Sans, Arial';x.fillText('Fonte: '+Q.f+' · posições conforme o desenho do CQ',40,fy+215);
+  return c;}
+function sym(x,t,X,Y,w,h){if(t==='sob'){x.fillStyle=C.sobF;x.fillRect(X,Y,w,h);x.strokeStyle=C.sobS;x.lineWidth=3;x.strokeRect(X,Y,w,h);}
+  else if(t==='sub'){x.fillStyle=C.subF;x.fillRect(X,Y,w,h);x.strokeStyle=C.subS;x.lineWidth=3;x.strokeRect(X,Y,w,h);}
+  else if(t==='fu'){x.fillStyle=C.fu;x.beginPath();x.arc(X+w/2,Y+h/2,w/3,0,7);x.fill();}
+  else{x.strokeStyle=C.tr;x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(X+4,Y+h/2);x.lineTo(X+w-4,Y+h/2);x.stroke();x.lineCap='butt';}}
+$('dPng').onclick=function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){png().toBlob(function(b){save(nome('png'),b);},'image/png');});};
+$('dJson').onclick=function(){save(nome('json'),JSON.stringify(result(),null,1),'application/json');};
+$('dCsv').onclick=function(){var L=['CHAPA;FILEIRA;ITEM;TIPO;COMPRIMENTO (m);LARGURA (m);ÁREA (m²);QTD;OBSERVAÇÃO'];
+  Object.keys(A).filter(function(k){return IX[k];}).sort(function(a,b){return IX[a].f-IX[b].f||IX[a].n-IX[b].n;}).forEach(function(k){var a=A[k],f=IX[k].f;
+    a.sob.forEach(function(i){var s=Q.sob[i];L.push([k,f,'S'+s.n,'SOBREPOSIÇÃO',fmt(s[1],2),fmt(s[2],2),fmt(s[3],2),1,s[0].length>1?'pega também '+s[0].slice(1).join(' '):''].join(';'));});
+    if(a.sub)L.push([k,f,'T','SUBSTITUIÇÃO','','',fmt(a.sub,2),1,a.subf>=0.95?'chapa inteira':Math.round(a.subf*100)+'% da chapa'].join(';'));
+    if(a.fu)L.push([k,f,'F','FURO','','','',a.fu,''].join(';'));
+    if(a.tr)L.push([k,f,'R','TRINCA',fmt(a.tr,2),'','',a.trn,''].join(';'));});
+  save(nome('csv'),'﻿'+L.join('\r\n'),'text/csv;charset=utf-8');};
+function press(ids,on){ids.forEach(function(id){$(id).setAttribute('aria-pressed',id===on?'true':'false');});}
+function porCodigo(){var k=norm($('cod').value);if(!k||!IX[k]){msg('Chapa "'+$('cod').value+'" não existe no lençol.',false);return;}sel(k);$('cod').value='';$('edBox').scrollIntoView({behavior:'smooth',block:'nearest'});}
+$('codOk').onclick=porCodigo;$('cod').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();porCodigo();}});
+[['lSob','sob'],['lSub','sub'],['lFu','fu'],['lTr','tr'],['nums','nums']].forEach(function(p){$(p[0]).onchange=function(){st[p[1]]=this.checked;draw();};});
+['z1','z2','z3'].forEach(function(id){$(id).onclick=function(){st.zoom=+this.dataset.z;press(['z1','z2','z3'],id);size();};});
+function pos(e){var r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+cv.addEventListener('pointermove',function(e){if(!D)return;var p=pos(e),c=find(MX(p[0]),MY(p[1]));if(!c){tip.hidden=true;return;}
+  var a=A[c.id],L=[];if(a){if(a.sob.length)L.push(a.sob.length+' remendo(s) · '+fmt(a.sobm,2)+' m²');if(a.sub)L.push('substituição '+fmt(a.sub,2)+' m² ('+Math.round(a.subf*100)+'%)');if(a.fu)L.push(a.fu+' furo(s)');if(a.trn)L.push('trinca'+(a.tr?' '+fmt(a.tr,2)+' m':''));}
+  tip.innerHTML='<b>Chapa '+c.id+'</b><br>'+(L.length?L.join('<br>'):'sem apontamento');tip.hidden=false;
+  var tx=p[0]+14,ty=p[1]+14;if(tx+tip.offsetWidth>W-4)tx=p[0]-tip.offsetWidth-10;if(ty+tip.offsetHeight>H)ty=p[1]-tip.offsetHeight-10;tip.style.left=tx+'px';tip.style.top=ty+'px';});
+cv.addEventListener('pointerleave',function(){tip.hidden=true;});
+cv.addEventListener('click',function(e){if(!D)return;var p=pos(e),c=find(MX(p[0]),MY(p[1]));if(c)sel(c.id);});
+var rz=null;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(D)size();},120);});
+var h=location.hash.slice(1).replace(/[^A-Z0-9-]/gi,'');if(h)st.tq=h;
+$('ttl').textContent=st.tq+' · reparos do lençol · CQ';$('ver3d').href='tanques/'+st.tq+'.html';$('lplan').href='levantamento_reparos.html#'+st.tq;
+msg('Carregando '+st.tq+'…',true);
+fetch('tanques/'+st.tq+'.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){
+  D=parse(t);build();$('base').textContent='desenhos do CQ recebidos em '+Q.d;$('src').textContent='Fonte: '+Q.f+'. As posições, medidas e áreas foram tiradas direto do desenho do CQ (vetorial). Para atualizar, mande o PDF novo no chat.';size();summary();msg('',true);
+}).catch(function(e){msg(e.message==='semteto'?st.tq+' não tem teto flutuante no 3D.':(e.message==='semcq'?st.tq+' ainda não tem levantamento do CQ.':'Não foi possível carregar '+st.tq+'. Abra pelo site (GitHub Pages).'),false);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(D)draw();});
+})();
+</script>
+
+<script>(function(){
+var b=document.getElementById("tema-toggle"),r=document.documentElement,mq=matchMedia("(prefers-color-scheme: dark)");
+function atual(){var t=r.getAttribute("data-theme");return t==="dark"||t==="light"?t:(mq.matches?"dark":"light")}
+function rot(){var e=atual()==="dark";b.textContent=e?"☀ Claro":"☾ Escuro";b.title=e?"Mudar para o tema claro":"Mudar para o tema escuro"}
+b.addEventListener("click",function(){var n=atual()==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("tema-tanques",n)}catch(e){}rot()});
+mq.addEventListener&&mq.addEventListener("change",rot);rot()})();</script>
+</body>
+</html>
