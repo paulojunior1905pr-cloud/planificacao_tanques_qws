@@ -42,18 +42,12 @@
 
   // 3 etapas (Hidrojato, Fundo, Acabamento). Dado antigo com 4 valores: Fundo = maior entre 1ª e 2ª demão.
   function etapas(d) { var p = d.p; return p.length === 4 ? [p[0], Math.max(p[1], p[2]), p[3]] : p; }
-  // cor da chapa: última etapa concluída; etapa em andamento = riscos cruzados na cor dessa etapa
+  // cor da chapa (02/12/2026): cor cheia da etapa mais avançada iniciada; sem 'em andamento'
   function corChapa(d, iso) {
     if (iso) { if (d.p >= 1) return { c: C.rem }; if (d.p > 0) return { c: C.ni, s: C.rem }; return null; }
-    var p = d.pr ? etapas({ p: d.pr }) : etapas(d), E = [C.hidro, C.fundo, d.a === 1 ? C.acab1 : C.acab];
-    var best = -1, part = -1;
-    for (var i = 0; i < 3; i++) { if (p[i] >= 1) best = i; }
-    for (i = best + 1; i < 3; i++) { if (p[i] > 0 && p[i] < 1) { part = i; break; } }
-    if (best < 0 && part < 0) return null;
-    var base = best >= 0 ? E[best] : C.ni;
-    if (part < 0) return { c: base };
-    var s = E[part]; if (s === C.acab && base !== C.acab1) s = '#F4F4F1'; if (s === base) s = C.niEdge;
-    return { c: base, s: s };
+    var p = d.pr ? etapas({ p: d.pr }) : etapas(d), E = [C.hidro, C.fundo, d.a === 1 ? C.acab1 : C.acab], top = -1;
+    for (var i = 0; i < 3; i++) { if (p[i] > 0) top = i; }
+    return top < 0 ? null : { c: E[top] };
   }
   function riscos(x, base, cor) {
     var pc = document.createElement('canvas'); pc.width = pc.height = 22;
@@ -204,8 +198,7 @@
         cx += 76 + w + 70; };
       item(hatch, 'Não iniciada', null);
       item(et[0].c, 'Hidrojato', et[0].v); item(et[1].c, 'Fundo', et[1].v); item(null, 'Acabamento', et[2].v, true);
-      item(andam, 'Em andamento', null);
-      txt('Acabamento: preto no anel 1, branco nos demais · em andamento = riscos na cor da etapa', 40, yy + 58, '400 24px ' + FONT_B, C.muted);
+      txt('Acabamento: preto no anel 1, branco nos demais', 40, yy + 58, '400 24px ' + FONT_B, C.muted);
       globalDireita(yy);
     } else if (ESTILO === 'B') { // fluxo: a ordem das etapas, da esquerda para a direita
       var bx = 40, by = fy + 20, bw = 400, bh = 86, gap = 70;
@@ -225,7 +218,6 @@
           x.fillStyle = C.ink; x.beginPath(); x.moveTo(ax + gap - 24, ay - 12); x.lineTo(ax + gap - 6, ay); x.lineTo(ax + gap - 24, ay + 12); x.fill(); }
       });
       var lx = bx + 4 * (bw + gap) + 30;
-      sw(andam, lx, by + 6, 70, 50); txt('Em andamento: riscos na cor da etapa', lx + 86, by + 31, '600 32px ' + FONT_B);
       acabSw(lx, by + 80, 70, 50); txt('Acabamento: preto no anel 1, branco nos demais', lx + 86, by + 105, '600 32px ' + FONT_B);
       globalDireita(by + 60);
     } else { // C: cartões com barra de avanço por etapa
@@ -245,7 +237,7 @@
       txt('Avanço global', X + 28, cy + 44, '600 32px ' + FONT_B, '#C9CED4'); txt('média das 3 etapas', X + 28, cy + 82, '400 24px ' + FONT_B, '#9AA5B0');
       x.textAlign = 'right'; txt(pc(glob), X + 500, cy + 100, '700 80px ' + FONT_D, '#FFFFFF'); x.textAlign = 'left';
       var lx = X + 560, ly = cy + 26;
-      [[hatch, 'Não iniciada'], [riscos(x, '#FFFFFF', C.muted), 'Em andamento']].forEach(function (e, k) {
+      [[hatch, 'Não iniciada']].forEach(function (e, k) {
         var Y = ly + 22 + k * 58; if (e[0]) sw(e[0], lx, Y - 18, 54, 38); else acabSw(lx, Y - 18, 54, 38); txt(e[1], lx + 70, Y + 1, '500 28px ' + FONT_B); });
     }
     if (D.sit) { x.textAlign = 'right'; txt(D.sit, W - 40, Hh - 26, '400 24px ' + FONT_M, C.muted); x.textAlign = 'left'; }

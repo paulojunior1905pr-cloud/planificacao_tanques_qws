@@ -1324,15 +1324,12 @@ let labels=[];function addLabels(){labels.forEach(l=>scene.remove(l));labels=[["
 addLabels();
 
 let view='geral';
-function colorOf(d){
-  if(view==='geral'){let best=-1;for(let i=0;i<STAGES.length;i++)if(PV(d)[i]>=1)best=i;
-    let part=-1;for(let i=0;i<STAGES.length;i++)if(PV(d)[i]>0&&PV(d)[i]<1)part=i;
-    if(part>best)return best>=0?PC(best,d).clone().lerp(PC(part,d),0.45):light(PC(part,d),0.4);
-    return best>=0?PC(best,d):null;}
-  const i=+view,p=PV(d)[i];return p>=1?PC(i,d):p>0?PC(i,d).clone().lerp(pal.steel,0.5-0.3*p):null;
+function colorOf(d){ // sem 'em andamento' (02/12/2026): cor cheia da etapa mais avançada iniciada
+  if(view==='geral'){let top=-1;for(let i=0;i<STAGES.length;i++)if((d.pr||d.p)[i]>0)top=i;return top>=0?PC(top,d):null;}
+  const i=+view;return (d.pr||d.p)[i]>0?PC(i,d):null;
 }
 function stripeTex(base,part,w){const k=base+part+'|'+w.toFixed(2);if(stripeTex.c[k])return stripeTex.c[k];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,64,64);x.strokeStyle=part;x.lineWidth=4;for(let k=-64;k<=64;k+=16){x.beginPath();x.moveTo(k,64);x.lineTo(k+64,0);x.stroke();x.beginPath();x.moveTo(k,0);x.lineTo(k+64,64);x.stroke();}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.max(1,w*R*Math.PI/180/1.4),2.44/1.4);return stripeTex.c[k]=t;}stripeTex.c={};
-function partOf(d){if(view!=='geral')return null;let best=-1,part=-1;for(let i=0;i<STAGES.length;i++)if(PV(d)[i]>=1)best=i;for(let i=best+1;i<STAGES.length;i++)if(PV(d)[i]>0&&PV(d)[i]<1){part=i;break;}return part>=0?[best,part]:null;}
+function partOf(d){return null;}
 function paint(){stripeTex.c={};meshes.forEach(m=>{const d=m.userData,pp=partOf(d),w=((d.e-d.s)+360)%360;if(pp){const b=pp[0]>=0?'#'+PC(pp[0],d).getHexString():'#E4E6E8';let s='#'+PC(pp[1],d).getHexString();if(s.toUpperCase()==='#FFFFFF'&&b!=='#1c1c1c')s='#F4F4F1';if(b===s)s='#8A9096';m.material.map=stripeTex(b,s,w);m.material.color.set(0xffffff);m.geometry=m.gF;m.baseE.setHex(0x111111);m.material.emissive.copy(m.baseE);m.material.needsUpdate=true;return;}const c=colorOf(d);if(!c){if(!d._t){const t=hatch.clone();t.needsUpdate=true;t.repeat.set(Math.max(1,w*R*Math.PI/180/1.4),2.44/1.4);d._t=t;}m.material.map=d._t;m.material.color.set(0xEEF0EE);m.geometry=m.gT;m.baseE.setHex(0);}else{m.material.map=null;m.material.color.copy(c);m.geometry=m.gF;m.baseE.copy(c).multiplyScalar(c.equals(pal[STAGES.length-1])?0.5:0.06);}m.material.emissive.copy(m.baseE);m.material.needsUpdate=true;});}
 paint();
 
@@ -1461,4 +1458,4 @@ addEventListener("storage",function(e){if(e.key==="tema-tanques"&&(e.newValue===
 rot()})();</script>
 <script src="../planificacao_teto.js?v=05a0f758"></script>
 <script id="planif-cfg">window.PLANIF_CFG={"escada": [100, 121]};</script>
-<script src="../planificacao.js?v=026ec922"></script>
+<script src="../planificacao.js?v=9d768cf6"></script>
