@@ -81,7 +81,7 @@ A página inicial mostra, para cada tanque, a situação (Em andamento / Conclu�
 e os extras (lençol, flutuador, fundo interno). Os números vêm de `resumo.json`, e as miniaturas de `imagens/`. Depois de atualizar
 qualquer modelo, rode `node ferramentas/resumo_painel.js` (precisa do playwright; `--sem-imagens` só refaz o resumo).
 
-**Modo Paulo:** `acesso.js` esconde os botões de levantamento para visitantes e bloqueia as páginas `levantamento*.html` com um código
+**Modo Paulo:** `acesso.js` esconde os botões de levantamento e os de imagem (⤓ PNG) para visitantes e bloqueia as páginas `levantamento*.html` com um código
 de acesso (só o hash SHA-256 do código fica no site). Para liberar um aparelho, abra qualquer página com `?acesso=CÓDIGO` no fim do
 endereço ou digite o código na tela de bloqueio; para sair, use "Sair do modo Paulo" no rodapé do painel. É uma proteção simples: o site
 continua público e estático, mas as telas de levantamento não gravam nada nele. Página nova ou tanque novo: rode `python ferramentas/acesso.py`.
