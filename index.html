@@ -3,72 +3,145 @@
 <head>
 <meta charset="utf-8">
 <script id="tema-cedo">try{var t=localStorage.getItem("tema-tanques");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script src="acesso.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tanques em 3D</title>
+<title>Painel de planificação · Tanques</title>
+<meta name="description" content="Acompanhamento do avanço físico dos serviços nos tanques, com modelos 3D da planificação.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-  :root{--bg:#f4f6f8;--card:#fff;--fg:#1c2530;--muted:#5d6b7a;--line:#dde3ea;--accent:#0b6bcb}
-  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171d;--card:#1b222b;--fg:#e8edf2;--muted:#9aa8b6;--line:#2c3540;--accent:#5aa9ff;color-scheme:dark}}
-  :root[data-theme="dark"]{--bg:#12171d;--card:#1b222b;--fg:#e8edf2;--muted:#9aa8b6;--line:#2c3540;--accent:#5aa9ff;color-scheme:dark}
-  .topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-  #tema-toggle{flex:none;margin-top:4px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:600 14px system-ui,sans-serif;cursor:pointer}
-  #tema-toggle:hover{border-color:var(--muted)}
+  :root{
+    --bg:#EEF0EE;--card:#FFFFFF;--fg:#1B2430;--muted:#5B6672;--line:#D9DED9;--track:#E6E9E6;
+    --band:#1B2430;--band-fg:#F3F5F4;--band-muted:#A9B4BE;
+    --hidro:#7F878E;--fundo:#7A3E22;--acab:#FFFFFF;
+    --ok:#2E7D4F;--and:#B8860B;--ini:#8A949E;
+    --display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--body:'IBM Plex Sans',system-ui,Arial,sans-serif;--mono:'IBM Plex Mono','Courier New',monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171D;--card:#1A2129;--fg:#E7EBEE;--muted:#9AA5B0;--line:#2C3640;--track:#252E37;--band:#0C1015;--ok:#4CAF7A;--and:#E0B33A;color-scheme:dark}}
+  :root[data-theme="dark"]{--bg:#12171D;--card:#1A2129;--fg:#E7EBEE;--muted:#9AA5B0;--line:#2C3640;--track:#252E37;--band:#0C1015;--ok:#4CAF7A;--and:#E0B33A;color-scheme:dark}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  header{max-width:1100px;margin:0 auto;padding:32px 16px 8px}
-  h1{margin:0 0 4px;font-size:1.8rem}
-  header p{margin:0;color:var(--muted)}
-  .busca{cursor:pointer;margin-top:16px;width:100%;max-width:360px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
-  main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--body)}
+  .faixa{background:var(--band);color:var(--band-fg)}
+  .faixa .in{max-width:1180px;margin:0 auto;padding:28px 20px 30px}
+  .topo{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .eyebrow{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--band-muted)}
+  h1{margin:4px 0 6px;font:700 46px/1 var(--display);letter-spacing:.01em}
+  .faixa p{margin:0;color:var(--band-muted);max-width:640px}
+  #tema-toggle{flex:none;padding:6px 12px;border:1px solid rgba(255,255,255,.28);border-radius:8px;background:transparent;color:var(--band-fg);font:600 13px var(--body);cursor:pointer}
+  #tema-toggle:hover{border-color:rgba(255,255,255,.6)}
+  .kpis{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12)}
+  .kpi b{display:block;font:700 34px/1 var(--display);font-variant-numeric:tabular-nums}
+  .kpi span{font-size:13px;color:var(--band-muted)}
+  .barra{max-width:1180px;margin:0 auto;padding:20px 20px 4px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .filtro{padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);font:500 13px var(--body);cursor:pointer}
+  .filtro[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .filtro i{font-style:normal;opacity:.6;margin-left:4px}
+  main{max-width:1180px;margin:0 auto;padding:14px 20px 8px;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
   a.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
-  a.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.12)}
-  .thumb{aspect-ratio:16/10;background:#dfe5ec center/cover no-repeat}
-  .info{padding:14px 16px 16px}
-  .info h2{margin:0 0 2px;font-size:1.25rem}
-  .info p{margin:0;color:var(--muted);font-size:.92rem}
-  .abrir{margin-top:10px;color:var(--accent);font-weight:600}
+  a.card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.12)}
+  a.card:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+  .thumb{position:relative;aspect-ratio:16/9;background:#F7F8F6 center 48%/128% auto no-repeat;border-bottom:1px solid var(--line)}
+  .selo{position:absolute;left:12px;top:12px;padding:3px 10px;border-radius:999px;font:600 12px var(--body);color:#fff;background:var(--ini)}
+  .selo.ok{background:var(--ok)}.selo.and{background:var(--and);color:#1B2430}
+  .info{padding:14px 18px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .cab h2{margin:0;font:700 30px/1 var(--display);letter-spacing:.01em}
+  .cab .serv{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.35}
+  .pg{text-align:right;flex:none}
+  .pg b{display:block;font:700 40px/1 var(--display);font-variant-numeric:tabular-nums}
+  .pg span{font-size:11.5px;color:var(--muted)}
+  .etapas{display:grid;gap:6px}
+  .et{display:grid;grid-template-columns:minmax(96px,max-content) 1fr 46px;align-items:center;gap:8px;font-size:12.5px}
+  .et .n{display:flex;align-items:center;gap:6px;color:var(--muted)}
+  .et .sw{width:9px;height:9px;border-radius:2px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+  .et .tr{height:8px;background:var(--track);border-radius:4px;overflow:hidden}
+  .et .tr i{display:block;height:100%;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+  .et .v{text-align:right;font:500 12px var(--mono);font-variant-numeric:tabular-nums}
+  .extras{display:flex;flex-wrap:wrap;gap:6px}
+  .extras span{padding:3px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;color:var(--muted)}
+  .extras b{color:var(--fg);font:600 12px var(--mono);margin-left:4px}
+  .pe{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  .pe .abrir{color:var(--fg);font-weight:600}
   .msg{grid-column:1/-1;color:var(--muted)}
-  footer{max-width:1100px;margin:0 auto;padding:16px 16px 32px;color:var(--muted);font-size:.85rem}
+  footer{max-width:1180px;margin:0 auto;padding:18px 20px 36px;color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+  footer .so-paulo button{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+  @media (max-width:600px){h1{font-size:36px}.kpi b{font-size:28px}main{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="topo">
-    <h1>Tanques em 3D</h1>
-    <button id="tema-toggle" type="button">Tema</button>
+<section class="faixa">
+  <div class="in">
+    <div class="topo">
+      <div>
+        <div class="eyebrow">RNEST · Acompanhamento de tanques</div>
+        <h1>Painel de planificação</h1>
+        <p>Avanço físico dos serviços em cada tanque, com o modelo 3D da planificação chapa a chapa. Clique num tanque para abrir.</p>
+      </div>
+      <button id="tema-toggle" type="button">Tema</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
   </div>
-  <p>Modelos 3D da planificação do costado (pintura e remoção de isolamento). Escolha um tanque na lista ou clique num card para abrir.</p>
-  <select class="busca" id="busca" aria-label="Escolher tanque"><option value="">Todos os tanques</option></select>
-</header>
+</section>
+<nav class="barra" id="filtros" aria-label="Filtrar tanques"></nav>
 <main id="lista"><p class="msg">Carregando…</p></main>
-<footer id="rodape"></footer>
+<footer><span id="rodape"></span><span class="so-paulo">Modo Paulo ativo neste aparelho · <button type="button" onclick="sairModoPaulo()">Sair do modo Paulo</button></span></footer>
 <script>
 const lista = document.getElementById('lista');
-let tanques = [];
+let tanques = [], filtro = 'todos';
 function esc(s){return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function desenhar(filtro=''){
-  const vis = tanques.filter(t => !filtro || t.id === filtro);
-  lista.innerHTML = vis.length ? vis.map(t => `
-    <a class="card" href="${esc(t.modelo)}">
-      <div class="thumb" style="${t.imagem ? `background-image:url('${esc(t.imagem)}')` : ''}"></div>
-      <div class="info">
-        <h2>${esc(t.id)}</h2>
-        ${t.descricao ? `<p>${esc(t.descricao)}</p>` : ''}
-        ${t.desenho ? `<p>Desenho ${esc(t.desenho)}</p>` : ''}
-        <div class="abrir">Abrir modelo 3D →</div>
-      </div>
-    </a>`).join('') : '<p class="msg">Nenhum tanque encontrado.</p>';
+const fmt = v => v == null || isNaN(v) ? '–' : v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const COR = {Hidrojato:'var(--hidro)',Fundo:'var(--fundo)',Acabamento:'var(--acab)'};
+function situacao(r){ if(!r || r.global == null) return ['','Sem dados'];
+  const todos = [r.global, ...r.extras.map(e => e.pct)];
+  return todos.every(v => v >= 100) ? ['ok','Concluído'] : todos.some(v => v > 0) ? ['and','Em andamento'] : ['','A iniciar']; }
+function dataNum(d){ const m=(d||'').match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? +(m[3]+m[2]+m[1]) : 0; }
+function card(t){
+  const r = t.resumo, [cls, sel] = situacao(r);
+  const servico = (t.descricao || '').split('·').filter(s => !/Ø/.test(s)).join('·').trim();
+  const diam = ((t.descricao || '').match(/Ø\s*[\d,]+\s*m/) || [''])[0];
+  const etapas = r ? r.etapas.map(e => {
+    const cor = COR[e.nome] || e.cor || 'var(--ok)';
+    return `<div class="et"><span class="n"><i class="sw" style="background:${cor}"></i>${esc(e.nome)}</span><span class="tr"><i style="width:${Math.min(100,e.pct)}%;background:${cor}"></i></span><span class="v">${fmt(e.pct)}%</span></div>`;
+  }).join('') : '';
+  const extras = r && r.extras.length ? `<div class="extras">${r.extras.map(e => `<span>${esc(e.nome)}<b>${fmt(e.pct)}%</b></span>`).join('')}</div>` : '';
+  return `<a class="card" href="${esc(t.modelo)}">
+    <div class="thumb" style="${t.imagem ? `background-image:url('${esc(t.imagem)}')` : ''}"><span class="selo ${cls}">${sel}</span></div>
+    <div class="info">
+      <div class="cab"><div><h2>${esc(t.id)}</h2><p class="serv">${esc(servico)}${diam ? ' · ' + esc(diam) : ''}</p></div>
+        <div class="pg"><b>${r ? fmt(r.global) + '%' : '–'}</b><span>${!r ? '' : r.extras.length ? 'costado' : r.etapas.length > 1 ? 'avanço global' : 'avanço'}</span></div></div>
+      ${etapas ? `<div class="etapas">${etapas}</div>` : ''}
+      ${extras}
+      <div class="pe"><span>${r && r.data ? 'Levantamento ' + esc(r.data) : 'Sem levantamento ainda'}</span><span class="abrir">Abrir 3D →</span></div>
+    </div>
+  </a>`;
 }
-fetch('tanques.json', {cache:'no-cache'})
-  .then(r => r.json())
-  .then(d => {
-    tanques = d;
-    document.getElementById('rodape').textContent = `${d.length} tanque${d.length===1?'':'s'} publicado${d.length===1?'':'s'}.`;
-    document.getElementById('busca').insertAdjacentHTML('beforeend',
-      d.map(t => `<option value="${esc(t.id)}">${esc(t.id)}${t.descricao ? ' · ' + esc(t.descricao) : ''}</option>`).join(''));
-    desenhar();
-  })
-  .catch(() => lista.innerHTML = '<p class="msg">Não foi possível ler a lista tanques.json.</p>');
-document.getElementById('busca').addEventListener('change', e => desenhar(e.target.value));
+function desenhar(){
+  const vis = tanques.filter(t => filtro === 'todos' || situacao(t.resumo)[1] === filtro);
+  lista.innerHTML = vis.length ? vis.map(card).join('') : '<p class="msg">Nenhum tanque nesta situação.</p>';
+}
+function filtros(){
+  const cont = {}; tanques.forEach(t => { const s = situacao(t.resumo)[1]; cont[s] = (cont[s]||0) + 1; });
+  const ops = [['todos','Todos',tanques.length], ...['Em andamento','Concluído','A iniciar'].filter(s => cont[s]).map(s => [s, s === 'Concluído' ? 'Concluídos' : s, cont[s]])];
+  const nav = document.getElementById('filtros');
+  nav.innerHTML = ops.map(([v,l,n]) => `<button class="filtro" type="button" data-f="${esc(v)}" aria-pressed="${v===filtro}">${esc(l)}<i>${n}</i></button>`).join('');
+  nav.onclick = e => { const b = e.target.closest('.filtro'); if(!b) return; filtro = b.dataset.f; filtros(); desenhar(); };
+  const ult = tanques.map(t => t.resumo && t.resumo.data).filter(Boolean).sort((a,b) => dataNum(b) - dataNum(a))[0];
+  document.getElementById('kpis').innerHTML =
+    `<div class="kpi"><b>${tanques.length}</b><span>tanques acompanhados</span></div>` +
+    `<div class="kpi"><b>${cont['Em andamento']||0}</b><span>em andamento</span></div>` +
+    `<div class="kpi"><b>${cont['Concluído']||0}</b><span>concluídos</span></div>` +
+    (ult ? `<div class="kpi"><b>${esc(ult)}</b><span>levantamento mais recente</span></div>` : '');
+}
+Promise.all([
+  fetch('tanques.json', {cache:'no-cache'}).then(r => r.json()),
+  fetch('resumo.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+]).then(([d, res]) => {
+  tanques = d.map(t => ({...t, resumo: res[t.id]}));
+  document.getElementById('rodape').textContent = `${d.length} tanque${d.length===1?'':'s'} publicado${d.length===1?'':'s'} · Avanço por área (m²); avanço global = média das etapas.`;
+  filtros(); desenhar();
+}).catch(() => lista.innerHTML = '<p class="msg">Não foi possível ler a lista de tanques.</p>');
 </script>
 <script id="tema-logica">(function(){
 var b=document.getElementById("tema-toggle"),r=document.documentElement,mq=matchMedia("(prefers-color-scheme: dark)");

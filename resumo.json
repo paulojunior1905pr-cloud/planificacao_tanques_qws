@@ -1,0 +1,134 @@
+{
+ "TQ-61006": {
+  "data": "06/12/2026",
+  "global": 46,
+  "rotulo": "Avanço físico global",
+  "etapas": [
+   {
+    "nome": "Hidrojato",
+    "pct": 53.5,
+    "cor": "rgb(127, 135, 142)"
+   },
+   {
+    "nome": "Fundo",
+    "pct": 51.2,
+    "cor": "rgb(122, 62, 34)"
+   },
+   {
+    "nome": "Acabamento",
+    "pct": 33.3,
+    "cor": "rgb(255, 255, 255)"
+   }
+  ],
+  "extras": [
+   {
+    "nome": "Lençol limpo",
+    "pct": 30.2,
+    "cor": "rgb(46, 134, 193)"
+   },
+   {
+    "nome": "Flutuador",
+    "pct": 4.6,
+    "cor": "rgb(27, 36, 48)"
+   }
+  ]
+ },
+ "TQ-61007": {
+  "data": "28/11/2026",
+  "global": 100,
+  "rotulo": "Avanço físico global",
+  "etapas": [
+   {
+    "nome": "Hidrojato",
+    "pct": 100,
+    "cor": "rgb(127, 135, 142)"
+   },
+   {
+    "nome": "Fundo",
+    "pct": 100,
+    "cor": "rgb(122, 62, 34)"
+   },
+   {
+    "nome": "Acabamento",
+    "pct": 100,
+    "cor": "rgb(255, 255, 255)"
+   }
+  ],
+  "extras": [
+   {
+    "nome": "Fundo interno",
+    "pct": 59,
+    "cor": "rgb(27, 36, 48)"
+   },
+   {
+    "nome": "Lençol",
+    "pct": 60.4,
+    "cor": "rgb(46, 134, 193)"
+   },
+   {
+    "nome": "Flutuador",
+    "pct": 63.9,
+    "cor": "rgb(46, 134, 193)"
+   }
+  ]
+ },
+ "TQ-61009": {
+  "data": "23/11/2026",
+  "global": 9.6,
+  "rotulo": "Avanço físico global",
+  "etapas": [
+   {
+    "nome": "Hidrojato",
+    "pct": 15.4,
+    "cor": "rgb(127, 135, 142)"
+   },
+   {
+    "nome": "Fundo",
+    "pct": 13.3,
+    "cor": "rgb(122, 62, 34)"
+   },
+   {
+    "nome": "Acabamento",
+    "pct": 0,
+    "cor": "rgb(255, 255, 255)"
+   }
+  ],
+  "extras": []
+ },
+ "TQ-69024": {
+  "data": "",
+  "global": 0,
+  "rotulo": "Avanço físico global",
+  "etapas": [
+   {
+    "nome": "Hidrojato",
+    "pct": 0,
+    "cor": "rgb(127, 135, 142)"
+   },
+   {
+    "nome": "Fundo",
+    "pct": 0,
+    "cor": "rgb(122, 62, 34)"
+   },
+   {
+    "nome": "Acabamento",
+    "pct": 0,
+    "cor": "rgb(255, 255, 255)"
+   }
+  ],
+  "extras": []
+ },
+ "TQ-62025": {
+  "data": "30/11/2026",
+  "global": 100,
+  "rotulo": "Isolamento removido",
+  "etapas": [
+   {
+    "nome": "Isolamento removido",
+    "pct": 100,
+    "cor": "rgb(46, 139, 87)"
+   }
+  ],
+  "extras": []
+ }
+}

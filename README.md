@@ -75,3 +75,13 @@ levantamento usam Hidrojato `#7F878E`, Fundo `#7A3E22`, Acabamento branco e Não
 flutuador é a média das 3 etapas e fica separado do costado. A página 3D é convertida com `tq61006/teto/aplicar_flutuador_pintura.py`.
 No levantamento, escolha a Etapa e marque o setor (marcar uma etapa completa as anteriores; desmarcar zera as seguintes). O JSON sai com
 valores absolutos: `{"parte":"flutuador","data":..,"fonte":"levantamento manual site","etapas":{"P1-interno":[1,1,0.5],...},"alterados":[..]}`.
+
+## Painel (página inicial) e modo Paulo (desde 07/12/2026)
+A página inicial mostra, para cada tanque, a situação (Em andamento / Concluído / A iniciar), o avanço global, as barras por etapa
+e os extras (lençol, flutuador, fundo interno). Os números vêm de `resumo.json`, e as miniaturas de `imagens/`. Depois de atualizar
+qualquer modelo, rode `node ferramentas/resumo_painel.js` (precisa do playwright; `--sem-imagens` só refaz o resumo).
+
+**Modo Paulo:** `acesso.js` esconde os botões de levantamento e os de imagem (⤓ PNG) para visitantes e bloqueia as páginas `levantamento*.html` com um código
+de acesso (só o hash SHA-256 do código fica no site). Para liberar um aparelho, abra qualquer página com `?acesso=CÓDIGO` no fim do
+endereço ou digite o código na tela de bloqueio; para sair, use "Sair do modo Paulo" no rodapé do painel. É uma proteção simples: o site
+continua público e estático, mas as telas de levantamento não gravam nada nele. Página nova ou tanque novo: rode `python ferramentas/acesso.py`.
