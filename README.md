@@ -69,3 +69,9 @@ A base vem de `ROOF_P`/`ROOF_L` do próprio modelo. O botão é colocado por `fe
 setor interno e externo. Clique marca o setor inteiro; "Limpeza parcial" marca o % a partir do início do porão (ang_ini), como no
 PNG do flutuador. O JSON sai com valores absolutos de todos os setores:
 `{"data":..,"fonte":"levantamento manual site","limpeza":{"P1-interno":1,...},"alterados":[..]}` (mesma chave de `FLUT_L`).
+
+**Flutuador em pintura (3 etapas, desde 06/12/2026):** quando `FLUT_L` tem listas (`{"P1-interno":[H,F,A]}`), o 3D, o PNG do flutuador e o
+levantamento usam Hidrojato `#7F878E`, Fundo `#7A3E22`, Acabamento branco e Não iniciado bege (`#B3AC9C` no 3D, `#E2DCCB` no 2D). O avanço físico do
+flutuador é a média das 3 etapas e fica separado do costado. A página 3D é convertida com `tq61006/teto/aplicar_flutuador_pintura.py`.
+No levantamento, escolha a Etapa e marque o setor (marcar uma etapa completa as anteriores; desmarcar zera as seguintes). O JSON sai com
+valores absolutos: `{"parte":"flutuador","data":..,"fonte":"levantamento manual site","etapas":{"P1-interno":[1,1,0.5],...},"alterados":[..]}`.

@@ -177,23 +177,31 @@
   function dadosFlut() {
     var S = g('FLUT_S') || [], L = g('FLUT_L') || {}, base = dados();
     var se = S.map(function (q) { var k = 'P' + q[0] + '-' + (q[1] === 'i' ? 'interno' : 'externo');
-      return { p: q[0], s: q[1], a0: q[2], a1: q[3], r0: q[4], r1: q[5], ar: q[6], v: Math.min(1, L[k] || 0) }; });
-    var tot = 0, ok = 0; se.forEach(function (d) { tot += d.ar; ok += d.ar * d.v; });
-    return { se: se, tot: tot, ok: ok, n: se.length, nL: se.filter(function (d) { return d.v >= 1; }).length, pts: base.pts, tq: base.tq, sit: base.sit,
+      var v = L[k], e = Array.isArray(v) ? [0, 1, 2].map(function (i) { return Math.max(0, Math.min(1, +v[i] || 0)); }) : null;
+      return { p: q[0], s: q[1], a0: q[2], a1: q[3], r0: q[4], r1: q[5], ar: q[6], v: e ? e[0] : Math.min(1, v || 0), e: e || [Math.min(1, v || 0), 0, 0] }; });
+    // pintura em 3 etapas (FLUT_L = {"P1-interno":[H,F,A]}) quando os valores são listas (Paulo, 06/12/2026)
+    var et = Object.keys(L).some(function (k) { return Array.isArray(L[k]); });
+    var tot = 0, ok = 0, m2 = [0, 0, 0]; se.forEach(function (d) { tot += d.ar; ok += d.ar * d.v; for (var i = 0; i < 3; i++) m2[i] += d.ar * d.e[i]; });
+    return { et: et, m2: m2, glob: tot ? (m2[0] + m2[1] + m2[2]) / 3 / tot : 0, se: se, tot: tot, ok: ok, n: se.length, nL: se.filter(function (d) { return d.v >= 1; }).length, pts: base.pts, tq: base.tq, sit: base.sit,
       rp0: base.rp0, rp1: base.rp1 };
   }
+  var ET = [['Hidrojato', '#7F878E'], ['Fundo', '#7A3E22'], ['Acabamento', '#FFFFFF']], ET_NI = '#E2DCCB';
   function setor(x, cx, cy, s, r0, r1, a0, a1) { var R = Math.PI / 180;
     x.beginPath(); x.arc(cx, cy, r1 * s, (a0 - 90) * R, (a1 - 90) * R); x.arc(cx, cy, r0 * s, (a1 - 90) * R, (a0 - 90) * R, true); x.closePath(); }
   function desenharFlut(F) {
     var W = 2600, RA = F.rp1 + 7, s = 1180 / RA, top = 96, plan = 2 * RA * s, H = top + plan + 330, cx = W / 2, cy = top + RA * s + 20;
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
-    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); cabecalho(x, F, W, 'Vista de cima · 0° = Norte · P1 = BV-1, sentido anti-horário', 'Teto flutuante – ' + L.acao + ' do flutuador');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); cabecalho(x, F, W, 'Vista de cima · 0° = Norte · P1 = BV-1, sentido anti-horário', F.et ? 'Flutuador do teto – tratamento para pintura' : 'Teto flutuante – ' + L.acao + ' do flutuador');
     // lençol só como referência
     x.fillStyle = '#EEF0F2'; x.beginPath(); x.arc(cx, cy, F.rp0 * s, 0, 2 * Math.PI); x.fill();
     x.fillStyle = '#9AA1A8'; x.font = '700 ' + Math.round(s * 3) + 'px ' + FD; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('LENÇOL', cx, cy - s * 1.2);
     x.font = '400 ' + Math.round(s * 1.3) + 'px ' + FB; x.fillText('(acompanhado na imagem do lençol)', cx, cy + s * 2);
     // setores
-    F.se.forEach(function (d) {
+    if (F.et) F.se.forEach(function (d) { var v = d.e, lv = v[2] >= 1 ? 3 : v[1] >= 1 ? 2 : v[0] >= 1 ? 1 : 0;
+      setor(x, cx, cy, s, d.r0, d.r1, d.a0, d.a1); x.fillStyle = lv ? ET[lv - 1][1] : ET_NI; x.fill();
+      if (lv < 3 && v[lv] > 0) { setor(x, cx, cy, s, d.r0, d.r1, d.a0, d.a0 + (d.a1 - d.a0) * v[lv]); x.fillStyle = ET[lv][1]; x.fill(); }
+      setor(x, cx, cy, s, d.r0, d.r1, d.a0, d.a1); x.strokeStyle = '#5F666D'; x.lineWidth = 1.5; x.stroke(); });
+    else F.se.forEach(function (d) {
       setor(x, cx, cy, s, d.r0, d.r1, d.a0, d.a1); x.fillStyle = nao(x); x.fill();
       if (d.v > 0) { setor(x, cx, cy, s, d.r0, d.r1, d.a0, d.a0 + (d.a1 - d.a0) * d.v); x.fillStyle = C.limpo; x.fill(); }
       setor(x, cx, cy, s, d.r0, d.r1, d.a0, d.a1); x.strokeStyle = C.sujoEdge; x.lineWidth = 1.5; x.stroke();
@@ -217,6 +225,17 @@
     x.textAlign = 'left'; x.textBaseline = 'alphabetic';
     // cartões (mesmo padrão do lençol)
     var fy = top + plan + 40; x.fillStyle = '#C0C5CA'; x.fillRect(40, fy - 14, W - 80, 1.5);
+    if (F.et) { var gw2 = 640, w4 = (W - 80 - gw2 - 72) / 3;
+      ET.forEach(function (e, k) { cardItem(x, 40 + k * (w4 + 24), fy, w4, 150, e[1], e[0], pc(F.m2[k] / F.tot), fmt(F.m2[k], 0) + ' m² de ' + fmt(F.tot, 0)); });
+      var X2 = W - 40 - gw2; x.fillStyle = C.ink; x.fillRect(X2, fy, gw2, 150);
+      txt(x, 'Avanço físico do flutuador', X2 + 28, fy + 48, '600 30px ' + FB, '#C9CED4'); txt(x, 'média das 3 etapas', X2 + 28, fy + 86, '400 24px ' + FB, '#9AA5B0');
+      x.textAlign = 'right'; txt(x, pc(F.glob), X2 + gw2 - 24, fy + 120, '700 84px ' + FD, '#FFFFFF'); x.textAlign = 'left';
+      x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(X2 + 28, fy + 132, gw2 - 56, 8); x.fillStyle = '#FFFFFF'; x.fillRect(X2 + 28, fy + 132, (gw2 - 56) * Math.min(1, F.glob), 8);
+      var lx = 40; sw(x, ET_NI, lx, fy + 196, 30, 30); txt(x, 'Não iniciado', lx + 42, fy + 219, '500 26px ' + FB);
+      lx = 290; x.fillStyle = '#16A085'; x.strokeStyle = C.ink; x.lineWidth = 3; x.beginPath(); x.arc(lx + 16, fy + 210, 14, 0, 2 * Math.PI); x.fill(); x.stroke();
+      txt(x, 'BV do flutuador (2 por porão)', lx + 44, fy + 219, '500 26px ' + FB);
+      lx = 750; x.fillStyle = '#fff'; x.strokeStyle = C.bvC; x.lineWidth = 4; x.beginPath(); x.arc(lx + 16, fy + 210, 12, 0, 2 * Math.PI); x.fill(); x.stroke(); txt(x, 'BV do costado', lx + 42, fy + 219, '500 26px ' + FB);
+      return cv; }
     var it = L.semM2 ? [[L.sw || C.limpo, L.sim, pc(F.ok / F.tot), 'do flutuador'], [nao(x), L.nao, pc(1 - F.ok / F.tot), 'do flutuador']] : [[L.hach ? L.sw : C.limpo, L.sim, fmt(F.ok, 0) + ' m²', pc(F.ok / F.tot) + ' do flutuador'], [nao(x), L.nao, fmt(F.tot - F.ok, 0) + ' m²', pc(1 - F.ok / F.tot) + ' do flutuador']];
     var gw = 768, w3 = (W - 80 - gw - 48) / 2; it.forEach(function (e, k) { cardItem(x, 40 + k * (w3 + 24), fy, w3, 150, e[0], e[1], e[2], e[3]); });
     var X = W - 40 - gw; x.fillStyle = C.ink; x.fillRect(X, fy, gw, 150);
