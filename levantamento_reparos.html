@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("tema-tanques");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<meta name="pagina-restrita" content="1"><meta name="robots" content="noindex">
+<meta name="pagina-visualizacao" content="1"><meta name="robots" content="noindex">
 <script src="acesso.js"></script>
 <title>Reparos do lençol · Tanques</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -95,30 +95,30 @@ input[type=text]{font:500 14px var(--f-b);color:var(--ink);background:var(--pane
 <div class="wrap">
 <header>
   <div>
-    <div class="top"><a href="./">&larr; Tanques</a><a id="ver3d" href="tanques/TQ-61007.html">Ver o 3D</a><a id="lteto" href="levantamento_teto.html#TQ-61007">Pintura do teto</a><button id="tema-toggle" type="button">Tema</button></div>
+    <div class="top"><a href="./">&larr; Tanques</a><a id="ver3d" href="tanques/TQ-61007.html">Ver o 3D</a><a id="lteto" class="so-editar" href="levantamento_teto.html#TQ-61007">Pintura do teto</a><button id="tema-toggle" type="button">Tema</button></div>
     <div class="eyebrow">Teto flutuante · lençol · reparos de chapa por pedaço · planejamento</div>
     <h1 id="ttl">Reparos do lençol</h1>
   </div>
   <div class="meta">
-    <label class="f" for="dt">Data do levantamento<input type="date" id="dt"></label>
+    <label class="f so-editar" for="dt">Data do levantamento<input type="date" id="dt"></label>
     <div style="display:flex;flex-direction:column;gap:3px"><span class="eyebrow" style="font-size:11px">Base</span><span id="base" style="font:500 13px var(--f-b)"></span></div>
   </div>
 </header>
 <div class="bar" role="toolbar" aria-label="Ferramentas">
   <div class="grp"><span class="lb">Chapa</span><input type="text" id="cod" placeholder="20F" maxlength="4" aria-label="Número da chapa (ex.: 20F)"><button id="codOk">Abrir</button></div>
   <div class="grp"><span class="lb">Ver</span><label class="chk" for="nums"><input type="checkbox" id="nums" checked>Nº da chapa</label><label class="chk" for="qtd"><input type="checkbox" id="qtd" checked>Nº de pedaços</label></div>
-  <div class="grp"><button id="fotoTop" class="primary" title="Baixar a planificação em imagem (PNG)">⤓ Planificação em foto</button></div>
+  <div class="grp so-editar"><button id="fotoTop" class="primary" title="Baixar a planificação em imagem (PNG)">⤓ Planificação em foto</button></div>
   <div class="grp"><span class="lb">Zoom</span>
     <button id="z1" data-z="1" aria-pressed="true">1×</button><button id="z2" data-z="2" aria-pressed="false">2×</button><button id="z3" data-z="3" aria-pressed="false">3×</button>
   </div>
-  <div class="grp"><button id="undo" disabled title="Ctrl+Z">↶ Desfazer</button></div>
+  <div class="grp so-editar"><button id="undo" disabled title="Ctrl+Z">↶ Desfazer</button></div>
 </div>
 <div class="sheet">
   <div class="scroll" id="sc"><canvas id="cv"></canvas><div class="tip" id="tip" hidden></div></div>
-  <div class="hint">Vista de cima, norte para cima. Numeração do desenho do lençol: fileira 01 (norte) a 41 (sul) e letra da chapa de A (oeste) para leste, ex.: 20F. A chapa fica roxa se estiver cortada ou marcada para substituição e ainda sem medida (substituição não feita), vermelha se tiver substituição e amarela se só tiver sobreposição; o número no canto é a quantidade de pedaços. Clique numa chapa para ver, incluir ou mudar os pedaços dela.</div>
+  <div class="hint">Vista de cima, norte para cima. Numeração do desenho do lençol: fileira 01 (norte) a 41 (sul) e letra da chapa de A (oeste) para leste, ex.: 20F. A chapa fica roxa se estiver cortada ou marcada para substituição e ainda sem medida (substituição não feita), vermelha se tiver substituição e amarela se só tiver sobreposição; o número no canto é a quantidade de pedaços. <span class="so-editar">Clique numa chapa para ver, incluir ou mudar os pedaços dela.</span><span class="so-visitante">Passe o mouse (ou toque) numa chapa para ver os pedaços; a lista completa está no fim da página.</span></div>
 </div>
 <div class="cards" id="cards" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"></div>
-<div class="cols">
+<div class="cols so-editar">
   <div class="box ed" id="edBox">
     <h2 id="edT">Pedaços da chapa</h2>
     <div id="edV" style="font-size:13px;color:var(--muted)">Clique numa chapa do mapa (ou digite o número) para ver os pedaços.</div>
