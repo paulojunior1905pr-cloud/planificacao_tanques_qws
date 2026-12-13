@@ -26,6 +26,8 @@
     etapa();
     var P = g('ROOF_P') || [], L = g('ROOF_L') || {};
     var pl = P.map(function (p) { return { f: p[0], c: p[1], ar: p[2], poly: p[3], p: Math.min(1, L[p[0] + '-' + p[1]] || 0) }; });
+    // limpeza do lençol: a imagem considera só chapas completas, parcial conta como não limpo (Paulo, 13/12/2026)
+    if (!g('TETO_ETAPA')) pl.forEach(function (d) { d.p = d.p >= 1 ? 1 : 0; });
     var tot = 0, ok = 0, nL = 0, nP = 0, aL = 0, aP = 0, fi = {};
     pl.forEach(function (d) { tot += d.ar; ok += d.ar * d.p; if (d.p >= 1) { nL++; aL += d.ar; } else if (d.p > 0) { nP++; aP += d.ar; }
       var F = fi[d.f] || (fi[d.f] = { f: d.f, ar: 0, ok: 0, y: 0, n: 0 }); F.ar += d.ar; F.ok += d.ar * d.p;
