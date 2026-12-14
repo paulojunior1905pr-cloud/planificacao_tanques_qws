@@ -1,6 +1,6 @@
 {
  "TQ-61006": {
-  "data": "13/12/2026",
+  "data": "14/12/2026",
   "global": 50,
   "rotulo": "Avanço físico global",
   "etapas": [
@@ -23,7 +23,7 @@
   "extras": [
    {
     "nome": "Lençol limpo",
-    "pct": 67.5,
+    "pct": 76.2,
     "cor": "rgb(46, 134, 193)"
    },
    {
