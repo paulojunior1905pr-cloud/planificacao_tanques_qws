@@ -50,13 +50,15 @@
     if (!o.soLencol) { x.fillStyle = C.pont; x.beginPath(); x.arc(cx, cy, D.rp1 * s, 0, 2 * Math.PI); x.fill(); }
     x.fillStyle = '#FFFFFF'; x.beginPath(); x.arc(cx, cy, D.rp0 * s, 0, 2 * Math.PI); x.fill();
     // chapas do lençol
+    var PV = {}; D.pl.forEach(function (d) { PV[d.f + '-' + d.c] = d.p; });
     x.lineJoin = 'round';
     D.pl.forEach(function (d) {
       x.beginPath(); d.poly.forEach(function (q, i) { if (i) x.lineTo(X(q[0]), Y(q[1])); else x.moveTo(X(q[0]), Y(q[1])); }); x.closePath();
       x.fillStyle = corChapa(d.p, x); x.fill();
-      if (d.p > 0 && d.p < 1) { // parte limpa proporcional à área, a partir do lado leste da chapa
+      if (d.p > 0 && d.p < 1) { // parte limpa proporcional à área, a partir do lado já limpo (vizinha mais limpa na fiada; Paulo, 14/12/2026)
         var x0 = Infinity, x1 = -Infinity; d.poly.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); });
-        x.save(); x.clip(); x.fillStyle = C.limpo; x.fillRect(X(x1 - (x1 - x0) * d.p), 0, (x1 - x0) * d.p * s + 2, 1e5); x.restore();
+        var ve = PV[d.f + '-' + (d.c - 1)] || 0, vd = PV[d.f + '-' + (d.c + 1)] || 0, esq = ve >= vd, w = (x1 - x0) * d.p;
+        x.save(); x.clip(); x.fillStyle = C.limpo; if (esq) x.fillRect(X(x0) - 2, 0, w * s + 2, 1e5); else x.fillRect(X(x1 - w), 0, w * s + 2, 1e5); x.restore();
         x.beginPath(); d.poly.forEach(function (q, i) { if (i) x.lineTo(X(q[0]), Y(q[1])); else x.moveTo(X(q[0]), Y(q[1])); }); x.closePath(); }
       x.strokeStyle = d.p > 0 ? L.doneE : C.sujoEdge; x.lineWidth = 1.2; x.stroke();
     });
