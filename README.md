@@ -85,3 +85,12 @@ qualquer modelo, rode `node ferramentas/resumo_painel.js` (precisa do playwright
 de acesso (só o hash SHA-256 do código fica no site). Para liberar um aparelho, abra qualquer página com `?acesso=CÓDIGO` no fim do
 endereço ou digite o código na tela de bloqueio; para sair, use "Sair do modo Paulo" no rodapé do painel. É uma proteção simples: o site
 continua público e estático, mas as telas de levantamento não gravam nada nele. Página nova ou tanque novo: rode `python ferramentas/acesso.py`.
+
+## Ajustes de layout (14/12/2026)
+- Painel: cartões com "Costado" e "Outras frentes" em barras, "costado ✓" quando o costado terminou e há outras frentes,
+  idade do levantamento ("há N dias", laranja depois de 7 dias), "Aguardando o primeiro levantamento" no lugar de barras zeradas,
+  KPI "avanço médio do costado" (média simples dos tanques de pintura com levantamento) e filtros numa linha no celular.
+- Miniaturas: `imagens/TQ-xxxxx.png` (claro) e `imagens/escuro/TQ-xxxxx.png` (escuro), mesmo ângulo. Para refazer: `node ferramentas/miniaturas.js`.
+- Páginas dos tanques: `layout.css` e `layout.js` (3D na altura da tela com a coluna da direita rolando, legenda do teto abaixo do 3D no celular,
+  notas técnicas recolhíveis, menu "Ferramentas ▾" no modo Paulo, idade do levantamento no cabeçalho).
+  Tanque novo ou página regravada: rode `python ferramentas/layout_paginas.py` (não duplica; atualiza o `?v=`).
