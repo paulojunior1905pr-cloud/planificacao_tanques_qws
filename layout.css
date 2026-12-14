@@ -1,0 +1,57 @@
+/* Ajustes de layout das páginas dos tanques (14/12/2026).
+   Incluído pelas páginas de tanques/ via ferramentas/layout_paginas.py. */
+
+/* 1. No computador o 3D ocupa a altura da tela e só a coluna da direita rola */
+@media (min-width:901px){
+  html,body{height:100%}
+  body{overflow:hidden}
+  .wrap{height:100%}
+  .main{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+  .stage{min-height:0}
+  aside{min-height:0;overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+}
+@media (min-width:901px) and (max-height:560px){body{overflow:auto}.main{flex:none;height:520px}}
+
+/* 2. No celular a legenda do teto sai de cima do 3D e fica logo abaixo dele */
+@media (max-width:900px){
+  .roofbar.abaixo{position:static!important;max-width:none!important;margin-top:-6px;
+    background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13px}
+}
+
+/* 7. Acabamento (branco) visível no tema claro: quadradinho e barra com contorno */
+.st .name .sw,.views .sw{box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.bar{background:color-mix(in srgb,var(--line) 55%,var(--bg))!important}
+.bar i{box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+
+/* 8. Notas técnicas recolhíveis */
+details.notas{font-size:12px;color:var(--muted);line-height:1.5;border-top:1px solid var(--line);padding-top:8px}
+details.notas summary{cursor:pointer;font-weight:600;font-size:12.5px;list-style:none}
+details.notas summary::-webkit-details-marker{display:none}
+details.notas summary::before{content:"▸ ";display:inline-block;width:1em}
+details.notas[open] summary::before{content:"▾ "}
+details.notas .foot{margin:6px 0 0}
+
+/* Idade do levantamento no cabeçalho */
+.date .idade{margin-left:6px}
+.date .idade.velho{color:#B45309;font-weight:600}
+:root[data-theme="dark"] .date .idade.velho{color:#F0A54A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .date .idade.velho{color:#F0A54A}}
+
+/* 11. Menu "Ferramentas" (só no modo Paulo) */
+.ferr{display:inline-block;position:relative;margin:0 0 6px 6px;vertical-align:top}
+.ferr>summary{list-style:none;cursor:pointer;border:1px dashed var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;font:600 13px var(--body,system-ui),sans-serif}
+.ferr>summary::-webkit-details-marker{display:none}
+.ferr>summary:hover{border-color:var(--muted)}
+.ferr[open]>summary{border-style:solid;border-color:var(--fg)}
+.ferr .menu{position:absolute;left:0;top:calc(100% + 4px);z-index:50;min-width:250px;display:flex;flex-direction:column;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.ferr .menu .grupo{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 8px 2px}
+.ferr .menu>a,.ferr .menu>button{display:block!important;text-align:left;margin:0!important;border:0!important;background:transparent!important;
+  border-radius:6px!important;padding:7px 8px!important;font:500 13.5px var(--body,system-ui),sans-serif!important;color:var(--fg)!important;opacity:1!important;cursor:pointer;text-decoration:none}
+.ferr .menu>a:hover,.ferr .menu>button:hover{background:var(--bg)!important}
+
+/* Celular: abas do TQ-61007 numa linha só e 3D mais alto */
+@media (max-width:900px){
+  .parts button{white-space:nowrap;padding:7px 9px!important;font-size:12px!important}
+  .stage{min-height:min(520px,64vh)!important}
+}
