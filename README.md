@@ -94,3 +94,11 @@ continua público e estático, mas as telas de levantamento não gravam nada nel
 - Páginas dos tanques: `layout.css` e `layout.js` (3D na altura da tela com a coluna da direita rolando, legenda do teto abaixo do 3D no celular,
   notas técnicas recolhíveis, menu "Ferramentas ▾" no modo Paulo, idade do levantamento no cabeçalho).
   Tanque novo ou página regravada: rode `python ferramentas/layout_paginas.py` (não duplica; atualiza o `?v=`).
+
+## Ajustes de layout (15/12/2026)
+- Painel: quando o costado já terminou e ainda há outras frentes (ex.: TQ-61007), o número grande do cartão passa a ser a média das
+  frentes em aberto, as frentes vêm primeiro e o costado fica numa linha só ("3 etapas ✓ concluído"). A idade do levantamento só fica
+  laranja em tanque não concluído. No celular, cabeçalho mais compacto e filtros numa linha sem cortar.
+- Páginas dos tanques (`layout.js`): no celular em pé o 3D abre o campo de visão para o tanque caber na largura; a vista de cima
+  (fundo interno e teto) afasta a câmera para o círculo caber inteiro; páginas com abas abrem na parte de `<meta name="parte-inicial">`
+  ou do endereço (`#fundo`, `#teto`). TQ-61007 abre no fundo interno.
