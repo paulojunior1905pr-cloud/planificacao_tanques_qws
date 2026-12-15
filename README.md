@@ -89,7 +89,7 @@ continua público e estático, mas as telas de levantamento não gravam nada nel
 ## Ajustes de layout (14/12/2026)
 - Painel: cartões com "Costado" e "Outras frentes" em barras, "costado ✓" quando o costado terminou e há outras frentes,
   idade do levantamento ("há N dias", laranja depois de 7 dias), "Aguardando o primeiro levantamento" no lugar de barras zeradas,
-  KPI "avanço médio do costado" (média simples dos tanques de pintura com levantamento) e filtros numa linha no celular.
+  e filtros numa linha no celular.
 - Miniaturas: `imagens/TQ-xxxxx.png` (claro) e `imagens/escuro/TQ-xxxxx.png` (escuro), mesmo ângulo. Para refazer: `node ferramentas/miniaturas.js`.
 - Páginas dos tanques: `layout.css` e `layout.js` (3D na altura da tela com a coluna da direita rolando, legenda do teto abaixo do 3D no celular,
   notas técnicas recolhíveis, menu "Ferramentas ▾" no modo Paulo, idade do levantamento no cabeçalho).
