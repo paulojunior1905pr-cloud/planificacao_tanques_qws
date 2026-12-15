@@ -63,5 +63,40 @@
         s.textContent = '· ' + (dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : 'há ' + dias + ' dias'); dt.appendChild(s);
       }
     }
+    // 12. Celular em pé: abre o campo de visão do 3D para o tanque caber na largura (no computador nada muda)
+    var stg = document.getElementById('stage');
+    if (stg && typeof camera !== 'undefined' && camera && camera.isPerspectiveCamera) {
+      var fov0 = camera.fov, A0 = 1.0;
+      var ajustaFov = function () {
+        var w = stg.clientWidth, h = stg.clientHeight; if (!w || !h) return;
+        var a = w / h, f = fov0;
+        if (a < A0) f = Math.min(70, 2 * Math.atan(Math.tan(fov0 * Math.PI / 360) * A0 / a) * 180 / Math.PI);
+        if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
+      };
+      ajustaFov();
+      addEventListener('resize', function () { setTimeout(ajustaFov, 0); });
+      if (window.ResizeObserver) new ResizeObserver(function () { setTimeout(ajustaFov, 0); }).observe(stg);
+    }
+    // 14. Vista de cima (fundo interno / teto): afasta a câmera o bastante para o círculo inteiro caber na altura do 3D
+    if (typeof setPart === 'function' && typeof R === 'number' && typeof camera !== 'undefined') {
+      var _sp = setPart;
+      setPart = function (p) {
+        _sp(p);
+        if (p === 'fundo' || p === 'teto') {
+          var meia = Math.min(camera.fov, 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect) * 180 / Math.PI) * Math.PI / 360;
+          var alt = (R + 8) / Math.tan(meia) + controls.target.y;
+          if (camera.position.y < alt) { camera.position.set(0, alt, 8 * alt / 175); controls.update(); }
+        }
+      };
+    }
+    // 13. Página com abas de parte (costado / fundo / teto): abre na parte pedida no endereço (#fundo, #teto)
+    //     ou na indicada por <meta name="parte-inicial">, em vez de sempre no costado
+    var partes = document.querySelectorAll('[data-part]');
+    if (partes.length) {
+      var meta = document.querySelector('meta[name="parte-inicial"]');
+      var pedida = (location.hash.replace('#', '') || (meta && meta.content) || '').toLowerCase();
+      var bt = pedida && document.querySelector('[data-part="' + pedida.replace(/[^a-z]/g, '') + '"]');
+      if (bt && bt.getAttribute('aria-pressed') !== 'true') bt.click();
+    }
   });
 })();

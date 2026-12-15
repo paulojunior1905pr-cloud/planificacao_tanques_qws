@@ -64,13 +64,14 @@
   .vazio{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:13px;text-align:center}
   .pg .okc{color:var(--ok);font-weight:600}
   .velho{color:#B45309;font-weight:600}
+  .et.ok1 .okc{font-size:12.5px}
   .et .v{text-align:right;font:500 12px var(--mono);font-variant-numeric:tabular-nums}
   .pe{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
   .pe .abrir{color:var(--fg);font-weight:600}
   .msg{grid-column:1/-1;color:var(--muted)}
   footer{max-width:1180px;margin:0 auto;padding:18px 20px 36px;color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
   footer .so-paulo button{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
-  @media (max-width:600px){h1{font-size:36px}.kpi b{font-size:28px}.kpis{gap:12px 24px}main{grid-template-columns:1fr}.barra{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.barra::-webkit-scrollbar{display:none}.filtro{flex:none}.thumb{aspect-ratio:2/1}.eyebrow{letter-spacing:.06em}}
+  @media (max-width:600px){.faixa .in{padding:18px 16px 18px}h1{font-size:34px}.faixa p{font-size:13.5px;line-height:1.4}.kpis{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:8px 18px;margin-top:14px;padding-top:12px}.kpi b{font-size:26px}.kpi span{font-size:11.5px;line-height:1.25;display:block}.kpi:last-child{grid-column:1/-1;display:flex;align-items:baseline;gap:8px}.kpi:last-child b{font-size:20px}main{grid-template-columns:1fr;padding:12px 14px 8px}.barra{padding:14px 14px 2px;gap:5px}.filtro{padding:5px 9px;font-size:12px}.filtro i{margin-left:3px}.thumb{aspect-ratio:2/1}.eyebrow{letter-spacing:.06em}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -109,19 +110,25 @@ function card(t){
   const linha = (nome, pct, cor) => `<div class="et"><span class="n"><i class="sw" style="background:${cor}"></i>${esc(nome)}</span><span class="tr"><i style="width:${Math.min(100,pct)}%;background:${cor}"></i></span><span class="v">${fmt(pct)}%</span></div>`;
   const semDados = !r || !r.data;
   const multi = r && r.extras.length > 0;
-  const etapas = r && !semDados ? (multi ? '<div class="grp">Costado</div>' : '') + r.etapas.map(e => linha(e.nome, e.pct, COR[e.nome] || e.cor || 'var(--ok)')).join('') : '';
-  const extras = multi && !semDados ? '<div class="grp">Outras frentes</div>' + r.extras.map(e => linha(e.nome, e.pct, '#2E86C1')).join('') : '';
   const pend = multi ? r.extras.filter(e => e.pct < 100).length : 0;
+  const costadoOk = multi && r.global >= 100 && pend > 0;   // costado terminou e ainda há frentes abertas
+  const mediaFrentes = costadoOk ? r.extras.reduce((s, e) => s + e.pct, 0) / r.extras.length : null;
+  const blocoCostado = costadoOk
+    ? '<div class="grp">Costado</div><div class="et ok1"><span class="n"><i class="sw" style="background:var(--ok)"></i>3 etapas</span><span class="okc">✓ concluído</span><span class="v">100,0%</span></div>'
+    : (multi ? '<div class="grp">Costado</div>' : '') + (r ? r.etapas.map(e => linha(e.nome, e.pct, COR[e.nome] || e.cor || 'var(--ok)')).join('') : '');
+  const etapas = r && !semDados ? blocoCostado : '';
+  const extras = multi && !semDados ? '<div class="grp">' + (costadoOk ? 'Frentes em aberto' : 'Outras frentes') + '</div>' + r.extras.map(e => linha(e.nome, e.pct, '#2E86C1')).join('') : '';
   const selo = cls === 'and' && multi && r.global >= 100 && pend ? `Em andamento · ${pend} frente${pend > 1 ? 's' : ''}` : sel;
-  const rotulo = !r || semDados ? '' : multi ? (r.global >= 100 ? '<span class="okc">costado ✓</span>' : 'costado') : r.etapas.length > 1 ? 'avanço global' : 'avanço';
+  const rotulo = !r || semDados ? '' : costadoOk ? `média das ${r.extras.length} frentes` : multi ? 'costado' : r.etapas.length > 1 ? 'avanço global' : 'avanço';
+  const grande = costadoOk ? mediaFrentes : r && r.global;
   const d = idade(r && r.data);
-  const quando = semDados ? 'Sem levantamento ainda' : `Levantamento ${esc(r.data)}${d == null ? '' : ` · <span class="${d > 7 ? 'velho' : ''}">${d === 0 ? 'hoje' : d === 1 ? 'ontem' : 'há ' + d + ' dias'}</span>`}`;
+  const quando = semDados ? 'Sem levantamento ainda' : `Levantamento ${esc(r.data)}${d == null ? '' : ` · <span class="${d > 7 && cls !== 'ok' ? 'velho' : ''}">${d === 0 ? 'hoje' : d === 1 ? 'ontem' : 'há ' + d + ' dias'}</span>`}`;
   return `<a class="card" href="${esc(t.modelo)}">
     <div class="thumb" style="${t.imagem ? `--img:url('${esc(t.imagem)}');--img-esc:url('${esc(t.imagem.replace(/^imagens\//,'imagens/escuro/'))}')` : ''}"><span class="selo ${cls}">${selo}</span></div>
     <div class="info">
       <div class="cab"><div><h2>${esc(t.id)}</h2><p class="serv">${esc(servico)}${diam ? ' · ' + esc(diam) : ''}</p></div>
-        <div class="pg"><b>${r && !semDados ? fmt(r.global) + '%' : '—'}</b><span>${rotulo}</span></div></div>
-      ${semDados ? '<div class="vazio">Aguardando o primeiro levantamento</div>' : `<div class="etapas">${etapas}${extras}</div>`}
+        <div class="pg"><b>${r && !semDados ? fmt(grande) + '%' : '—'}</b><span>${rotulo}</span></div></div>
+      ${semDados ? '<div class="vazio">Aguardando o primeiro levantamento</div>' : `<div class="etapas">${costadoOk ? extras + etapas : etapas + extras}</div>`}
       <div class="pe"><span>${quando}</span><span class="abrir">Abrir 3D →</span></div>
     </div>
   </a>`;
