@@ -171,8 +171,8 @@ function parse(t){
   var P=JSON.parse(t.slice(i+13,t.indexOf(', ROOF_L=',i)));
   var num=g(/const NUM=(\[[\s\S]*?\]);/)||'',bvt=g(/const BVT=(\[[\s\S]*?\]);/),pts=[],re=/\[([\d.]+),'(BV[^']*)'/g,k;
   while((k=re.exec(num)))pts.push([+k[1],k[2]]);
-  var rr=g(/const ROOF_R=(\[[^\n]*?\]);/),nl=g(/const ROOF_R_NL=(\[[^\n]*?\]);/),rd=g(/const ROOF_R_DATA='([^']*)'/);
-  return {P:P,rp0:+(g(/RP0=([\d.]+)/)||36.937),pts:pts,bvt:bvt?JSON.parse(bvt.replace(/'/g,'"')):[],R:rr?JSON.parse(rr):[],NL:nl?JSON.parse(nl):[],rd:rd||''};
+  var rr=g(/const ROOF_R=(\[[^\n]*?\]);/),nl=g(/const ROOF_R_NL=(\[[^\n]*?\]);/),rd=g(/const ROOF_R_DATA='([^']*)'/),ex=g(/const ROOF_R_EXTRA=(\[[^\n]*?\]);/);
+  return {P:P,rp0:+(g(/RP0=([\d.]+)/)||36.937),pts:pts,bvt:bvt?JSON.parse(bvt.replace(/'/g,'"')):[],R:rr?JSON.parse(rr):[],NL:nl?JSON.parse(nl):[],rd:rd||'',EX:ex?JSON.parse(ex):[]};
 }
 function build(){
   R=D.rp0;IX={};CH=D.P.map(function(p,i){var poly=p[3],x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,mx=0,my=0;
@@ -194,6 +194,7 @@ function planta(x,cx,cy,s,fs,lw,selId){
   CH.forEach(function(c){x.beginPath();c.poly.forEach(function(q,i){if(i)x.lineTo(px(q[0]),py(q[1]));else x.moveTo(px(q[0]),py(q[1]));});x.closePath();
     var L=M[c.id]||[],t=tipoChapa(L),nl=NL.indexOf(c.f)>=0&&!L.length;x.fillStyle=t?C[t]:(nl?hp:(L.length?'#F7E7A6':C.sem));x.fill();x.strokeStyle=t?'rgba(27,36,48,0.55)':C.edge;x.lineWidth=lw;x.stroke();
     if(c.id===selId){x.strokeStyle='#1B2430';x.lineWidth=lw*3;x.stroke();}});
+  if((D.EX||[]).length){x.strokeStyle=C.sob;x.lineWidth=Math.max(4,0.55*s);x.beginPath();x.arc(cx,cy,R*s+x.lineWidth/2,0,7);x.stroke();}
   x.strokeStyle='#8A9096';x.lineWidth=lw*2;x.beginPath();x.arc(cx,cy,R*s,0,7);x.stroke();
   if(fs){x.textAlign='center';x.textBaseline='middle';
     CH.forEach(function(c){var w=(c.bb[1]-c.bb[0])*s,L=M[c.id]||[],t=tipoChapa(L);if(w<fs*1.9)return;
@@ -211,14 +212,15 @@ function snap(){undo.push(clone(PC));if(undo.length>80)undo.shift();$('undo').di
 function doUndo(){var u=undo.pop();if(!u)return;PC=u;$('undo').disabled=!undo.length;changed();}
 function tot(){var o={sob:{n:0,m:0,ch:{}},sub:{n:0,m:0,ch:{}},cut:{n:0,m:0,ch:{}},'':{n:0,m:0,ch:{}}},e={S:0,P:0,C:0,'':0},pend=0;
   PC.forEach(function(p){var k=cod(p[0],p[1]),t=aFazer(p)?o.cut:(o[p[5]]||o['']);t.n++;t.m+=area(p);t.ch[k]=1;e[p[6]||'']++;if(!aFazer(p)&&(!IX[k]||!area(p)||!p[5]))pend++;});
-  var M=porChapa();return{o:o,e:e,pend:pend,nch:Object.keys(M).filter(function(k){return IX[k];}).length};}
+  var ex=(D.EX||[]).map(function(q){return{nome:q[0],d:+q[1],h:+q[2],t:q[3]||'sob',m:Math.PI*q[1]*q[2]};});ex.forEach(function(q){if(o[q.t]){o[q.t].m+=q.m;o[q.t].ex=(o[q.t].ex||0)+q.m;}});
+  var M=porChapa();return{o:o,e:e,pend:pend,ex:ex,nch:Object.keys(M).filter(function(k){return IX[k];}).length};}
 function summary(){var T=tot(),o=T.o;
-  var card=function(t){return'<div class="card"><div class="t"><span class="sw" style="background:'+C[t]+'"></span>'+NOME[t]+'</div><div class="v">'+fmt(o[t].m,1)+' m²</div><div class="s">'+o[t].n+' pedaços em '+Object.keys(o[t].ch).length+' chapas</div></div>';};
+  var card=function(t){return'<div class="card"><div class="t"><span class="sw" style="background:'+C[t]+'"></span>'+NOME[t]+'</div><div class="v">'+fmt(o[t].m,1)+' m²</div><div class="s">'+o[t].n+' pedaços em '+Object.keys(o[t].ch).length+' chapas'+(o[t].ex?' + rodo do lençol '+fmt(o[t].ex,1)+' m²':'')+'</div></div>';};
   $('cards').innerHTML=card('sob')+card('sub')+'<div class="card"><div class="t"><span class="sw" style="background:'+C.cut+'"></span>Cortadas/marcadas a substituir</div><div class="v">'+Object.keys(o.cut.ch).length+' chapas</div><div class="s">'+o.cut.n+' pedaços cortados ou marcados, substituição ainda não feita</div></div>'+
     '<div class="card g"><div class="t">Chapas com reparo</div><div class="v" style="font-size:52px">'+T.nch+'</div><div class="s">de '+CH.length+' chapas · '+PC.length+' pedaços'+(NL.length?' · fileiras '+faixa(NL)+' não levantadas':'')+(T.pend?' · <span style="color:#F0B860">'+T.pend+' com pendência</span>':'')+'</div></div>';
   $('nAll').textContent='· '+PC.length;
   var ord=PC.map(function(p,i){return i;}).sort(function(a,b){var A=PC[a],B=PC[b];return A[0]-B[0]||A[1].localeCompare(B[1])||A[2]-B[2];});
-  $('all').innerHTML=ord.map(function(i){var p=PC[i],k=cod(p[0],p[1]),pe=!IX[k]?'chapa não existe no desenho':(aFazer(p)?'':!area(p)?'sem medida':(!p[5]?'sem tipo':''));
+  $('all').innerHTML=T.ex.map(function(q){return'<tr><td><b>Rodo</b></td><td>—</td><td>'+fmt(Math.PI*q.d,2)+'</td><td>'+fmt(q.h,2)+'</td><td>'+fmt(q.m,2)+'</td><td><span class="sw" style="display:inline-block;vertical-align:-3px;margin-right:5px;background:'+C[q.t]+'"></span>'+NOME[q.t]+'</td><td>—</td><td>'+esc(q.nome)+' · π × '+fmt(q.d,3)+' × '+fmt(q.h,2)+'</td></tr>';}).join('')+ord.map(function(i){var p=PC[i],k=cod(p[0],p[1]),pe=!IX[k]?'chapa não existe no desenho':(aFazer(p)?'':!area(p)?'sem medida':(!p[5]?'sem tipo':''));
     return'<tr data-k="'+k+'" style="cursor:pointer"><td><b>'+k+'</b></td><td>'+p[1]+p[2]+'</td><td>'+(p[3]?fmt(p[3],2):'–')+'</td><td>'+(p[4]?fmt(p[4],2):'–')+'</td><td>'+(area(p)?fmt(area(p),2):'–')+'</td><td>'+(p[5]?'<span class="sw" style="display:inline-block;vertical-align:-3px;margin-right:5px;background:'+C[aFazer(p)?'cut':p[5]]+'"></span>':'')+NOME[aFazer(p)?'cut':p[5]]+'</td><td>'+ETP[p[6]||'']+'</td><td>'+(pe?'<span class="warn">⚠ '+pe+'</span> ':'')+esc(p[7]||'')+'</td></tr>';}).join('');
   editor();}
 function faixa(L){L=L.slice().sort(function(a,b){return a-b;});var o=[],i=0;while(i<L.length){var j=i;while(j+1<L.length&&L[j+1]===L[j]+1)j++;o.push(j>i?L[i]+' a '+L[j]:''+L[i]);i=j+1;}return o.join(', ');}
@@ -238,7 +240,7 @@ function add(t){var k=st.sel,c=IX[k];if(!c)return;var L=porChapa()[k]||[],n=0;L.
 $('addSob').onclick=function(){add('sob');};$('addSub').onclick=function(){add('sub');};
 function changed(){draw();summary();}
 function result(){var T=tot();return{tanque:st.tq,parte:'teto flutuante (lençol) – reparos por pedaço',data:$('dt').value,base:D.rd,origem:'levantamento manual no site',obs:$('obs').value.trim(),
-  resumo:{pedacos:PC.length,chapas:T.nch,sobreposicao_m2:Math.round(T.o.sob.m*100)/100,substituicao_m2:Math.round(T.o.sub.m*100)/100,soldados:T.e.S,ponteados:T.e.P,cortados:T.e.C,sem_etapa:T.e[''],pendencias:T.pend},
+  resumo:{rodo_m2:Math.round(T.ex.reduce(function(a,q){return a+q.m;},0)*100)/100,pedacos:PC.length,chapas:T.nch,sobreposicao_m2:Math.round(T.o.sob.m*100)/100,substituicao_m2:Math.round(T.o.sub.m*100)/100,soldados:T.e.S,ponteados:T.e.P,cortados:T.e.C,sem_etapa:T.e[''],pendencias:T.pend},
   fileiras_nao_levantadas:NL,nota:'pedaço = [fileira, letra da chapa, nº do pedaço, comprimento m, largura m, tipo sob|sub, etapa C|P|S, observação]; chave da página 3D: ROOF_R',pedacos:PC};}
 function save(name,data,type){try{var u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:type})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove();},1000);}catch(e){msg('Não foi possível baixar o arquivo.',false);}}
 function nome(ext){return st.tq+'_lencol_reparos_'+brDate($('dt').value).replace(/\//g,'-')+'.'+ext;}
@@ -252,11 +254,11 @@ function png(){var WW=2600,RA=R+3.5,s=1180/RA,top=96,plan=2*RA*s,HH=top+plan+300
   var fy=top+plan+40,w3=(WW-80-72)/4;x.fillStyle='#C0C5CA';x.fillRect(40,fy-14,WW-80,1.5);
   ['sob','sub','cut'].forEach(function(t,i){var X=40+i*(w3+24),o=T.o[t];x.fillStyle='#F4F5F3';x.fillRect(X,fy,w3,150);x.strokeStyle='#D3D8D4';x.lineWidth=2;x.strokeRect(X+1,fy+1,w3-2,148);
     x.fillStyle=C[t];x.fillRect(X+24,fy+30,46,46);x.strokeStyle='#555';x.strokeRect(X+24,fy+30,46,46);x.fillStyle=C.ink;x.font='700 36px Barlow Condensed, Arial Narrow, Arial';x.fillText(NOME[t],X+84,fy+54);
-    x.textAlign='right';x.font='700 56px Barlow Condensed, Arial Narrow, Arial';x.fillText(t==='cut'?Object.keys(o.ch).length+' chapas':fmt(o.m,1)+' m²',X+w3-22,fy+116);x.textAlign='left';x.font='400 22px IBM Plex Sans, Arial';x.fillStyle=C.muted;x.fillText(o.n+' pedaços'+(t==='cut'?'':' · '+Object.keys(o.ch).length+' chapas'),X+24,fy+118);});
+    x.textAlign='right';x.font='700 56px Barlow Condensed, Arial Narrow, Arial';x.fillText(t==='cut'?Object.keys(o.ch).length+' chapas':fmt(o.m,1)+' m²',X+w3-22,fy+116);x.textAlign='left';x.font='400 22px IBM Plex Sans, Arial';x.fillStyle=C.muted;x.fillText(o.n+' pedaços'+(t==='cut'?'':' · '+Object.keys(o.ch).length+' chapas'),X+24,fy+118);if(o.ex){x.fillText('inclui rodo do lençol '+fmt(o.ex,1)+' m²',X+84,fy+90);}});
   var X=40+3*(w3+24);x.fillStyle=C.ink;x.fillRect(X,fy,w3,150);x.fillStyle='#C9CED4';x.font='600 32px IBM Plex Sans, Arial';x.fillText('Chapas com reparo',X+28,fy+48);
   x.fillStyle='#9AA5B0';x.font='400 24px IBM Plex Sans, Arial';x.fillText('de '+CH.length+' chapas · '+PC.length+' pedaços',X+28,fy+86);if(NL.length)x.fillText('fileiras '+faixa(NL)+' não levantadas',X+28,fy+120);
   x.fillStyle='#fff';x.textAlign='right';x.font='700 84px Barlow Condensed, Arial Narrow, Arial';x.fillText(T.nch,X+w3-24,fy+110);x.textAlign='left';
-  var ly=fy+205,lx=40,hp=hatch(x);[[C.sob,'Só sobreposição'],[C.sub,'Com substituição'],[C.cut,'Cortada/marcada a substituir'],[C.sem,'Sem reparo'],[hp,'Fileira não levantada']].forEach(function(e){x.fillStyle=e[0];x.fillRect(lx,ly,46,30);x.strokeStyle='#555';x.lineWidth=1.5;x.strokeRect(lx,ly,46,30);x.fillStyle=C.ink;x.font='500 24px IBM Plex Sans, Arial';x.fillText(e[1],lx+58,ly+16);lx+=58+x.measureText(e[1]).width+34;});
+  var ly=fy+205,lx=40,hp=hatch(x);[[C.sob,'Só sobreposição'],[C.sub,'Com substituição'],[C.cut,'Cortada/marcada a substituir'],[C.sem,'Sem reparo'],[hp,'Fileira não levantada']].concat((D.EX||[]).length?[[C.sob,'Rodo do lençol (anel da borda)']]:[]).forEach(function(e){x.fillStyle=e[0];x.fillRect(lx,ly,46,30);x.strokeStyle='#555';x.lineWidth=1.5;x.strokeRect(lx,ly,46,30);x.fillStyle=C.ink;x.font='500 24px IBM Plex Sans, Arial';x.fillText(e[1],lx+58,ly+16);lx+=58+x.measureText(e[1]).width+34;});
   x.fillStyle=C.ink;x.beginPath();x.arc(lx+14,ly+15,14,0,7);x.fill();x.fillStyle='#fff';x.font='700 18px IBM Plex Sans, Arial';x.textAlign='center';x.fillText('3',lx+14,ly+16);x.textAlign='left';x.fillStyle=C.ink;x.font='500 24px IBM Plex Sans, Arial';x.fillText('nº de pedaços',lx+36,ly+16);lx+=36+x.measureText('nº de pedaços').width+34;
   x.fillStyle='#fff';x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.arc(lx+14,ly+15,12,0,7);x.fill();x.stroke();x.fillStyle=C.ink;x.fillText('BV do teto',lx+36,ly+16);
   return c;}
