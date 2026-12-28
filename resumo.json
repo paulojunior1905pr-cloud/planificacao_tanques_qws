@@ -97,17 +97,17 @@
  },
  "TQ-69024": {
   "data": "28/12/2026",
-  "global": 24.7,
+  "global": 26.7,
   "rotulo": "Avanço físico global",
   "etapas": [
    {
     "nome": "Hidrojato",
-    "pct": 37.1,
+    "pct": 40,
     "cor": "rgb(127, 135, 142)"
    },
    {
     "nome": "Fundo",
-    "pct": 37.1,
+    "pct": 40,
     "cor": "rgb(122, 62, 34)"
    },
    {
