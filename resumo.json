@@ -1,22 +1,22 @@
 {
  "TQ-61006": {
-  "data": "21/12/2026",
-  "global": 57.5,
+  "data": "28/12/2026",
+  "global": 62,
   "rotulo": "Avanço físico global",
   "etapas": [
    {
     "nome": "Hidrojato",
-    "pct": 63.8,
+    "pct": 66.4,
     "cor": "rgb(127, 135, 142)"
    },
    {
     "nome": "Fundo",
-    "pct": 62.8,
+    "pct": 65.4,
     "cor": "rgb(122, 62, 34)"
    },
    {
     "nome": "Acabamento",
-    "pct": 45.8,
+    "pct": 54.1,
     "cor": "rgb(255, 255, 255)"
    }
   ],
@@ -34,7 +34,7 @@
   ]
  },
  "TQ-61007": {
-  "data": "28/11/2026",
+  "data": "21/12/2026",
   "global": 100,
   "rotulo": "Avanço físico global",
   "etapas": [
