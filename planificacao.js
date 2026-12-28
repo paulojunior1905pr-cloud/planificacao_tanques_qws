@@ -8,7 +8,7 @@
   var C = {
     hidro: '#7F878E', fundo: '#7A3E22', inter: '#E2D3AE', acab: '#FFFFFF', acab1: '#1C1C1C',
     rem: '#2E8B57',
-    ni: '#E4E6E8', niHatch: '#A9AFB5', niEdge: '#8A9096',
+    ni: '#E4E6E8', niHatch: '#A9AFB5', niEdge: '#8A9096', fora: '#A9C3DC',
     ink: '#1B2430', muted: '#5B6672', frame: '#1B2430', bv: '#C62828', pl: '#00838F', esc: '#B8860B', escLine: '#E0A800'
   };
   var FONT_D = "'Barlow Condensed','Arial Narrow',Arial,sans-serif";
@@ -37,7 +37,8 @@
     tq = (tq.match(/TQ-\d+/) || [''])[0];
     var serv = ((document.querySelector('.eyebrow') || {}).textContent || '').split('·').pop().trim();
     var sit = ((document.querySelector('header .date') || {}).textContent || '').trim();
-    return { DATA: DATA, fx: g('FAIXAS') || [], iso: iso, pts: pts, boc: boc, tq: tq, serv: serv, sit: '' /* sem data na imagem (Paulo, 27/11) */, rings: Math.max.apply(null, DATA.map(function (d) { return d.a; })) };
+    var ESC = g('ESC'); ESC = Array.isArray(ESC) && ESC.length ? ESC : null; // anéis no escopo (ex.: TQ-69024 só 1º e 6º)
+    return { ESC: ESC, inEsc: function (d) { return !ESC || ESC.indexOf(d.a) >= 0; }, DATA: DATA, fx: g('FAIXAS') || [], iso: iso, pts: pts, boc: boc, tq: tq, serv: serv, sit: '' /* sem data na imagem (Paulo, 27/11) */, rings: Math.max.apply(null, DATA.map(function (d) { return d.a; })) };
   }
 
   // 3 etapas (Hidrojato, Fundo, Acabamento). Dado antigo com 4 valores: Fundo = maior entre 1ª e 2ª demão.
@@ -107,10 +108,11 @@
       x.save(); x.beginPath(); x.rect(PADL, gy, GW, gh); x.clip();
       var nums = [];
       D.DATA.forEach(function (d) {
-        var w = ((d.e - d.s) % 360 + 360) % 360, ry = gy + (NR - d.a) * RH, c = corChapa(d, D.iso);
+        var w = ((d.e - d.s) % 360 + 360) % 360, ry = gy + (NR - d.a) * RH, c = corChapa(d, D.iso), fora = !D.inEsc(d);
         [-360, 0, 360].forEach(function (sh) {
           var lx = PADL + (((hi - d.e) % 360 + 360) % 360 + sh) / SPAN * GW, pw = w / SPAN * GW;
           if (lx > PADL + GW || lx + pw < PADL) return;
+          if (fora) { x.fillStyle = C.fora; x.fillRect(lx - 0.6, ry, pw + 1.2, RH); return; }
           if (c) { x.fillStyle = c.s ? riscos(x, c.c, c.s) : c.c; x.fillRect(lx - 0.6, ry, pw + 1.2, RH); }
           else { x.fillStyle = hatch; x.fillRect(lx, ry, pw, RH); x.strokeStyle = C.niEdge; x.lineWidth = 1.6; x.strokeRect(lx + 0.8, ry + 0.8, pw - 1.6, RH - 1.6); }
           var cx = Math.max(PADL, lx) + (Math.min(PADL + GW, lx + pw) - Math.max(PADL, lx)) / 2;
@@ -165,7 +167,8 @@
     // rodapé: avanço e legenda
     var fy = HEAD + SECT.length * SECH + 20;
     x.fillStyle = '#C0C5CA'; x.fillRect(40, fy - 10, W - 80, 1.5);
-    var tot = D.DATA.reduce(function (s, d) { return s + d.ar; }, 0);
+    var SD = D.DATA.filter(D.inEsc); // só os anéis do escopo entram no avanço
+    var tot = SD.reduce(function (s, d) { return s + d.ar; }, 0);
     x.textBaseline = 'middle'; x.textAlign = 'left';
     var sw = function (fill, X, Y, w, h) { x.fillStyle = fill; x.fillRect(X, Y, w, h); x.strokeStyle = '#555'; x.lineWidth = 1.5; x.strokeRect(X + 0.75, Y + 0.75, w - 1.5, h - 1.5); };
     var acabSw = function (X, Y, w, h) { // acabamento: metade preta (anel 1) e metade branca (demais anéis)
@@ -182,7 +185,7 @@
       return cv;
     }
     var et = [['Hidrojato', C.hidro], ['Fundo', C.fundo], ['Acabamento', C.acab]].map(function (e, i) {
-      return { n: e[0], c: e[1], v: D.DATA.reduce(function (s, d) { return s + d.ar * etapas(d)[i]; }, 0) / tot }; });
+      return { n: e[0], c: e[1], v: SD.reduce(function (s, d) { return s + d.ar * etapas(d)[i]; }, 0) / tot }; });
     var glob = (et[0].v + et[1].v + et[2].v) / 3;
     var andam = riscos(x, C.hidro, C.fundo);
     var globalDireita = function (yy) {
@@ -237,7 +240,7 @@
       txt('Avanço global', X + 28, cy + 44, '600 32px ' + FONT_B, '#C9CED4'); txt('média das 3 etapas', X + 28, cy + 82, '400 24px ' + FONT_B, '#9AA5B0');
       x.textAlign = 'right'; txt(pc(glob), X + 500, cy + 100, '700 80px ' + FONT_D, '#FFFFFF'); x.textAlign = 'left';
       var lx = X + 560, ly = cy + 26;
-      [[hatch, 'Não iniciada']].forEach(function (e, k) {
+      [[hatch, 'Não iniciada']].concat(D.ESC ? [[C.fora, 'Fora do escopo']] : []).forEach(function (e, k) {
         var Y = ly + 22 + k * 58; if (e[0]) sw(e[0], lx, Y - 18, 54, 38); else acabSw(lx, Y - 18, 54, 38); txt(e[1], lx + 70, Y + 1, '500 28px ' + FONT_B); });
     }
     if (D.sit) { x.textAlign = 'right'; txt(D.sit, W - 40, Hh - 26, '400 24px ' + FONT_M, C.muted); x.textAlign = 'left'; }
