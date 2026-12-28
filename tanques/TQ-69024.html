@@ -112,7 +112,7 @@ aside{display:flex;flex-direction:column;gap:12px;min-width:0}
     <div class="card">
       <table class="rings" id="rings"><thead><tr><th>Anel</th><th>Hidro</th><th>Fundo</th><th>Acab.</th></tr></thead><tbody></tbody></table>
     </div>
-    <p class="foot">Área externa por etapa: 2.018,6 m² (6 anéis, 14,63 m de costado, Ø 43,9 m). Posições das chapas pelo desenho DE-5290.00-6319-511-MFQ-002 rev. C; 0° = Norte. Pelo conjunto MFQ-001: amarelo = escada helicoidal (250° a 207,4°, com plataforma intermediária e superior), anel vermelho = boca de visita BV-1 a BV-5, quadrado azul-claro = porta de limpeza PL-1 e PL-2 (numeradas a partir da escada, sentido anti-horário). Amarelo também = anel de contraventamento a EL +13,716 (DE-5290.00-6319-511-MFQ-024 rev. D), com abertura para a escada. Teto: domo geodésico. Cores: cinza aço = hidrojato, marrom = fundo, acabamento preto no 1º anel e branco nos demais; riscado cinza = não iniciada. Fonte do avanço: planilha de lançamentos.</p>
+    <p class="foot">Escopo: tratamento e pintura só no 1º e no 6º anel (azul-claro liso = anéis 2 a 5, fora do escopo). Área por etapa: 671,8 m² (1º anel 336,8 m² + 6º anel 335,0 m², 26 chapas; Ø 43,9 m). Posições das chapas pelo desenho DE-5290.00-6319-511-MFQ-002 rev. C; 0° = Norte. Pelo conjunto MFQ-001: amarelo = escada helicoidal (250° a 207,4°, com plataforma intermediária e superior), anel vermelho = boca de visita BV-1 a BV-5, quadrado azul-claro = porta de limpeza PL-1 e PL-2 (numeradas a partir da escada, sentido anti-horário). Amarelo também = anel de contraventamento a EL +13,716 (DE-5290.00-6319-511-MFQ-024 rev. D), com abertura para a escada. Teto: domo geodésico. Cores: cinza aço = hidrojato, marrom = fundo, acabamento preto no 1º anel e branco nos demais; riscado cinza = não iniciada. Fonte do avanço: planilha de lançamentos.</p>
   </aside>
 </div>
 </div>
@@ -1179,13 +1179,16 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const fmt=(x,d=1)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 
 // ---------- indicadores
+const ESC=[1,6]; // escopo TQ-69024 (Paulo 28/12/2026): tratamento e pintura só no 1º e 6º anel
+const inEsc=d=>ESC.includes(d.a);
 function kpis(){
-  const tot=DATA.reduce((s,d)=>s+d.ar,0);
-  const st=STAGES.map((_,i)=>({m2:DATA.reduce((s,d)=>s+d.ar*d.p[i],0),ok:DATA.filter(d=>d.p[i]>=1).length}));
+  const SD=DATA.filter(inEsc);const tot=SD.reduce((s,d)=>s+d.ar,0);
+  const st=STAGES.map((_,i)=>({m2:SD.reduce((s,d)=>s+d.ar*d.p[i],0),ok:SD.filter(d=>d.p[i]>=1).length}));
   document.getElementById('g').textContent=fmt(st.reduce((s,x)=>s+x.m2/tot,0)/STAGES.length*100)+'%';
-  document.getElementById('stages').innerHTML=STAGES.map(([n,c],i)=>{const p=st[i].m2/tot*100;return `<div class="st"><span class="name"><span class="sw" style="background:var(${c})"></span>${n}</span><span class="pct">${fmt(p)}%</span><div class="bar"><i style="width:${Math.min(100,p)}%;background:var(${c})"></i></div><span class="meta">${fmt(st[i].m2,0)} m² de ${fmt(tot,0)} · ${st[i].ok} de ${DATA.length} chapas concluídas</span></div>`}).join('');
+  document.getElementById('stages').innerHTML=STAGES.map(([n,c],i)=>{const p=st[i].m2/tot*100;return `<div class="st"><span class="name"><span class="sw" style="background:var(${c})"></span>${n}</span><span class="pct">${fmt(p)}%</span><div class="bar"><i style="width:${Math.min(100,p)}%;background:var(${c})"></i></div><span class="meta">${fmt(st[i].m2,0)} m² de ${fmt(tot,0)} · ${st[i].ok} de ${SD.length} chapas concluídas</span></div>`}).join('');
   let rows='';
   for(let a=6;a>=1;a--){const ds=DATA.filter(d=>d.a===a);const ta=ds.reduce((s,d)=>s+d.ar,0);
+    if(!ESC.includes(a)){rows+=`<tr style="color:var(--muted)"><td>${a}º</td><td colspan="${STAGES.length}" style="text-align:right;font-style:italic">fora do escopo</td></tr>`;continue;}
     rows+=`<tr><td>${a}º</td>`+STAGES.map((_,i)=>`<td>${fmt(ds.reduce((s,d)=>s+d.ar*d.p[i],0)/ta*100,0)}%</td>`).join('')+'</tr>';}
   document.querySelector('#rings tbody').innerHTML=rows;
 }
@@ -1311,7 +1314,7 @@ function colorOf(d){ // sem 'em andamento' (02/12/2026): cor cheia da etapa mais
 // não iniciada: cinza claro riscado, com a divisão das chapas; trabalhada: cor cheia, sem divisão
 function stripeTex(base,part,w){const k=base+part+'|'+w.toFixed(2);if(stripeTex.c[k])return stripeTex.c[k];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,64,64);x.strokeStyle=part;x.lineWidth=4;for(let k=-64;k<=64;k+=16){x.beginPath();x.moveTo(k,64);x.lineTo(k+64,0);x.stroke();x.beginPath();x.moveTo(k,0);x.lineTo(k+64,64);x.stroke();}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.max(1,w*R*Math.PI/180/1.4),2.44/1.4);return stripeTex.c[k]=t;}stripeTex.c={};
 function partOf(d){return null;}
-function paint(){stripeTex.c={};meshes.forEach(m=>{const d=m.userData,pp=partOf(d),w=((d.e-d.s)+360)%360;if(pp){const b=pp[0]>=0?'#'+PC(pp[0],d).getHexString():'#E4E6E8';let s='#'+PC(pp[1],d).getHexString();if(s.toUpperCase()==='#FFFFFF'&&b!=='#1c1c1c')s='#F4F4F1';if(b===s)s='#8A9096';m.material.map=stripeTex(b,s,w);m.material.color.set(0xffffff);m.geometry=m.gF;m.baseE.setHex(0x111111);m.material.emissive.copy(m.baseE);m.material.needsUpdate=true;return;}const c=colorOf(d);if(!c){if(!d._t){const t=hatch.clone();t.needsUpdate=true;t.repeat.set(Math.max(1,w*R*Math.PI/180/1.4),2.44/1.4);d._t=t;}m.material.map=d._t;m.material.color.set(0xEEF0EE);m.geometry=m.gT;m.baseE.setHex(0);}else{m.material.map=null;m.material.color.copy(c);m.geometry=m.gF;m.baseE.copy(c).multiplyScalar(c.equals(pal[STAGES.length-1])?0.5:0.06);}m.material.emissive.copy(m.baseE);m.material.needsUpdate=true;});}
+function paint(){stripeTex.c={};meshes.forEach(m=>{const d=m.userData,pp=partOf(d),w=((d.e-d.s)+360)%360;if(pp){const b=pp[0]>=0?'#'+PC(pp[0],d).getHexString():'#E4E6E8';let s='#'+PC(pp[1],d).getHexString();if(s.toUpperCase()==='#FFFFFF'&&b!=='#1c1c1c')s='#F4F4F1';if(b===s)s='#8A9096';m.material.map=stripeTex(b,s,w);m.material.color.set(0xffffff);m.geometry=m.gF;m.baseE.setHex(0x111111);m.material.emissive.copy(m.baseE);m.material.needsUpdate=true;return;}if(!inEsc(d)){m.material.map=null;m.material.color.set(0xA9C3DC);m.geometry=m.gT;m.baseE.setHex(0x2A3848);m.material.emissive.copy(m.baseE);m.material.needsUpdate=true;return;}const c=colorOf(d);if(!c){if(!d._t){const t=hatch.clone();t.needsUpdate=true;t.repeat.set(Math.max(1,w*R*Math.PI/180/1.4),2.44/1.4);d._t=t;}m.material.map=d._t;m.material.color.set(0xEEF0EE);m.geometry=m.gT;m.baseE.setHex(0);}else{m.material.map=null;m.material.color.copy(c);m.geometry=m.gF;m.baseE.copy(c).multiplyScalar(c.equals(pal[STAGES.length-1])?0.5:0.06);}m.material.emissive.copy(m.baseE);m.material.needsUpdate=true;});}
 paint();
 
 document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;document.querySelectorAll('.views button').forEach(x=>x.setAttribute('aria-pressed',x===b));paint();}));
@@ -1328,7 +1331,7 @@ function pick(ev){const r=canvas.getBoundingClientRect();mouse.x=((ev.clientX-r.
   if(!hit){tip.hidden=true;return;}
   hovered=hit.object;hovered.material.emissive.copy(hovered.baseE).add(new THREE.Color(0x333333));const d=hovered.userData;
   tip.innerHTML=`<b>Anel ${d.a} · Chapa ${d.n}</b><div class="r"><span>${fmt(d.s)}° a ${fmt(d.e)}°</span><span>${fmt(d.ar,1)} m²</span></div>`+
-    (d.o?`<div>${d.o}</div>`:'')+STAGES.map(([n],i)=>`<div class="r"><span>${n}</span><span>${Math.round(d.p[i]*100)}%</span></div>`).join('');
+    (d.o?`<div>${d.o}</div>`:'')+(!inEsc(d)?'<div><i>Fora do escopo (sem tratamento e pintura)</i></div>':STAGES.map(([n],i)=>`<div class="r"><span>${n}</span><span>${Math.round(d.p[i]*100)}%</span></div>`).join(''));
   tip.hidden=false;let x=ev.clientX-r.left,y=ev.clientY-r.top;if(x>r.width-200)x-=210;if(y>r.height-170)y-=180;tip.style.left=x+'px';tip.style.top=y+'px';}
 let mode='hand',down=null,grabbing=false;
 const mHand=document.getElementById('mHand'),mInfo=document.getElementById('mInfo'),hint=document.getElementById('hint');
